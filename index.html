@@ -1,0 +1,4606 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5iezSYHi+TgesQKvve22MASXQ0WP0dQKZMY+8+y2hQg=' 'sha256-/aLrCFG/JyKV3KVBIuZjmemIV/yTbp8Ieo9i+AITxwk=' 'sha256-BFyabQdYwTCPd3hZrTE8yhRPiaygALTCxCLq+vKeXoY=' 'sha256-Hz1tluwOC+NBYx6v+CjX4RAnhMI52CdQVepOQyrWX2U=' 'sha256-Kgo0E9/W5iNpX0MGRqsatPrQt3jACT5qV/znu7QyUEE=' 'sha256-ONFvCg8WoAjdO9Y5hwfzqkZeGtzut599WZvnV04GVJg=' 'sha256-o+6cKw4df4y2eLqua/Q0Ji9ClAWYiicdZzeoEyTd6y0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sarah Driz | A Journey Through Fontaine</title>
+<style>
+
+/* =========================================
+   GLOBAL DESIGN
+========================================= */
+:root {
+    --gold: #d7acc3;
+    --blue: #eb93f6;
+    --navy: #290a2b;
+    --white: #fef5fe;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+}
+body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+}
+body.loading {
+    overflow: hidden;
+}
+h1, h2, h3 {
+    font-family: 'Cinzel', Georgia, serif;
+}
+button {
+    font-family: inherit;
+    color: var(--white);
+    cursor: pointer;
+    padding: 12px 22px;
+    border: 1px solid var(--gold);
+    background: #3c0e3fcc;
+    border-radius: 5px;
+    transition: background .3s, box-shadow .3s;
+}
+button:hover {
+    background: #742d7b;
+    box-shadow: 0 0 22px #eb92f655;
+}
+button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 4px;
+}
+a {
+    text-decoration: none;
+    color: var(--white);
+}
+img {
+    max-width: 100%;
+}
+.eyebrow {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+.ornament {
+    color: var(--gold);
+    letter-spacing: 7px;
+    margin: 22px 0;
+}
+/* =========================================
+   LOADING SCREEN WITH VIDEO BACKGROUND
+========================================= */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+        ellipse,
+        #6d2d70,
+        #1e061d
+    );
+    transition: opacity .5s, visibility .5s;
+    overflow: hidden;
+    isolation: isolate;
+}
+#loading-screen.finished {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+#intro-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -3;
+}
+.intro-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        #26062622,
+        #26062644,
+        #26062699
+    );
+    z-index: -2;
+}
+.intro-content {
+    text-align: center;
+    position: relative;
+    padding: 25px;
+    text-shadow: 0 3px 25px #000000;
+    z-index: 2;
+}
+.intro-content h1 {
+    font-size: clamp(42px, 9vw, 115px);
+    letter-spacing: 8px;
+    margin: 18px 0;
+}
+.intro-content p {
+    line-height: 1.8;
+}
+.hydro-symbol {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 25px;
+    color: #f0c4fa;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #db6ff3);
+}
+.hydro-symbol svg {
+    width: 100%;
+    height: 100%;
+}
+.loading-bar {
+    width: 260px;
+    max-width: 75vw;
+    height: 3px;
+    background: #ffffff33;
+    margin: 25px auto;
+    overflow: hidden;
+}
+#loading-progress {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+    transition: width .3s;
+}
+.intro-controls {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 5;
+}
+#intro-status {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #fbdcfc;
+}
+#video-picker {
+    display: none;
+}
+/* =========================================
+   NAVIGATION
+========================================= */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 5%;
+    background: #290a2bd9;
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid #cda0b855;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 200;
+}
+.logo {
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 3px;
+    font-size: 17px;
+}
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+}
+.nav-links a {
+    font-size: 13px;
+    transition: color .3s;
+}
+.nav-links a:hover {
+    color: var(--gold);
+}
+#menu-button {
+    display: none;
+}
+/* =========================================
+   HOME - LOOPING VIDEO AND PARALLAX
+========================================= */
+.hero {
+    height: 100vh;
+    height: 100svh;
+    min-height: 650px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(
+        ellipse at top,
+        #9b43a2,
+        #290a2b
+    );
+}
+.layer {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+}
+.scenery {
+    inset: -10%;
+    background: url('assets/background/fontaine.jpg')
+        center / cover;
+    z-index: -6;
+}
+.video-background {
+    position: absolute;
+    inset: -15%;
+    width: 130%;
+    height: 130%;
+    z-index: -5;
+    overflow: hidden;
+    pointer-events: none;
+}
+#hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+.video-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        #26062615,
+        #26062633,
+        #26062699
+    );
+    pointer-events: none;
+    z-index: -3;
+}
+.sky {
+    inset: -15%;
+    background: radial-gradient(
+        ellipse at 70% 20%,
+        #f6cffb22,
+        transparent 45%
+    );
+    z-index: -4;
+}
+.mist {
+    inset: -10%;
+    background: linear-gradient(
+        0deg,
+        #290a2b,
+        transparent 45%
+    );
+    z-index: -1;
+    opacity: .45;
+}
+.character {
+    position: absolute;
+    bottom: 0;
+    width: min(29vw, 450px);
+    z-index: -2;
+}
+.furina {
+    left: 1%;
+}
+.neuvillette {
+    right: 1%;
+}
+.character img {
+    display: block;
+    width: 100%;
+    max-height: 83vh;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    animation: float 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 25px #eb93f644);
+}
+.neuvillette img {
+    animation-delay: -3s;
+}
+.hero-content {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 30px;
+    text-shadow: 0 4px 25px #220323;
+}
+.hero-content h1 {
+    font-size: clamp(45px, 7vw, 105px);
+    color: #f9e1ee;
+    margin: 20px 0;
+}
+.hero-content p {
+    margin: 12px 0;
+    line-height: 1.8;
+}
+.hero-content button {
+    margin-top: 25px;
+}
+.scroll-indicator {
+    position: absolute;
+    bottom: 25px;
+    animation: float 2s infinite;
+}
+/* =========================================
+   GENERAL SECTIONS
+========================================= */
+section:not(.hero) {
+    position: relative;
+    min-height: 65vh;
+    padding: 110px 8%;
+}
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+.section-heading h2 {
+    color: var(--gold);
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 15px 0;
+}
+.section-heading p {
+    line-height: 1.8;
+}
+.glass {
+    background: linear-gradient(
+        135deg,
+        #561e5ab8,
+        #320b33e8
+    );
+    border: 1px solid #cda0b866;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 15px 45px #00000033;
+    backdrop-filter: blur(12px);
+}
+.glass p {
+    line-height: 1.9;
+    color: #f0dcf2;
+}
+.reveal {
+    opacity: 0;
+    transform: translateY(45px);
+    transition: opacity .9s, transform .9s;
+}
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+/* =========================================
+   ABOUT ME
+========================================= */
+#about {
+    background: linear-gradient(
+        #290a2b,
+        #501755,
+        #290a2b
+    );
+}
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 35px;
+    max-width: 1100px;
+    margin: auto;
+}
+.portrait {
+    text-align: center;
+    overflow: hidden;
+}
+.portrait img {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    animation: float 6s infinite ease-in-out;
+}
+.profile-details {
+    margin-top: 20px;
+}
+.profile-details p {
+    padding: 10px 0;
+    border-bottom: 1px solid #ffffff15;
+}
+/* =========================================
+   SKILLS AND TALENTS
+========================================= */
+#skills {
+    background: radial-gradient(
+        ellipse at top,
+        #5f2163,
+        #290a2b 70%
+    );
+}
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+    );
+    gap: 22px;
+    max-width: 1200px;
+    margin: auto;
+}
+.skill-card {
+    text-align: center;
+    transition: transform .4s, box-shadow .4s;
+}
+.skill-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 0 30px #eb93f633;
+}
+.skill-icon {
+    color: var(--blue);
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+.skill-card h3 {
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+.skill-card p {
+    font-size: 14px;
+}
+.skill-card button {
+    margin-top: 20px;
+}
+.meka {
+    display: block;
+    width: 150px;
+    margin: 30px auto;
+    animation: float 5s infinite;
+    cursor: pointer;
+}
+/* =========================================
+   UNDERWATER PARALLAX
+========================================= */
+.underwater {
+    position: relative;
+    height: 500px;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    background: #591461;
+}
+.ocean-layer {
+    position: absolute;
+    inset: -25%;
+    background: linear-gradient(#3b0a3e44, #290a2b99),
+        url('assets/background/underwater.jpg')
+        center / cover;
+    z-index: -3;
+}
+.light-rays {
+    position: absolute;
+    inset: -30%;
+    background: repeating-conic-gradient(
+        from 150deg at 50% 0%,
+        transparent 0deg 15deg,
+        #edb2f918 15deg 22deg
+    );
+    animation: rays 8s infinite alternate;
+    pointer-events: none;
+}
+.underwater h2 {
+    font-size: clamp(28px, 5vw, 55px);
+    text-align: center;
+    text-shadow: 0 0 20px #28032b;
+    padding: 20px;
+}
+.swimming-otter {
+    position: absolute;
+    width: 130px;
+    top: 25%;
+    animation: swim 18s linear infinite;
+    cursor: pointer;
+}
+/* =========================================
+   FUN FACTS
+========================================= */
+#facts {
+    background: linear-gradient(
+        #290a2b,
+        #4c1851,
+        #290a2b
+    );
+}
+.fact-list {
+    max-width: 800px;
+    margin: auto;
+}
+details {
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid #cda0b855;
+    background: #511c55aa;
+    border-radius: 8px;
+}
+summary {
+    cursor: pointer;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+}
+details p {
+    padding-top: 20px;
+    line-height: 1.8;
+}
+.treasure {
+    text-align: center;
+    margin-top: 45px;
+}
+.chest {
+    font-size: 75px;
+    display: block;
+    margin: auto auto 20px;
+    animation: float 3s infinite;
+}
+/* =========================================
+   GALLERY
+========================================= */
+#gallery {
+    background: #330c35;
+}
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(230px, 1fr)
+    );
+    gap: 18px;
+}
+.gallery-item {
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #cda0b866;
+    background: #4a184e;
+}
+.gallery-item img,
+.gallery-item video {
+    display: block;
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+}
+.gallery-item img {
+    cursor: zoom-in;
+    transition: transform .5s;
+}
+.gallery-item img:hover {
+    transform: scale(1.08);
+}
+.gallery-item p {
+    padding: 15px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--gold);
+}
+/* =========================================
+   CONTACT
+========================================= */
+#contact {
+    background: radial-gradient(
+        ellipse at bottom,
+        #6e2b73,
+        #290a2b
+    );
+}
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(230px, 1fr)
+    );
+    gap: 20px;
+    max-width: 1000px;
+    margin: auto;
+}
+.contact-card {
+    text-align: center;
+}
+.contact-card h3 {
+    color: var(--gold);
+    margin: 15px 0;
+}
+.contact-icon {
+    font-size: 32px;
+    color: var(--blue);
+}
+/* =========================================
+   RANDOM INTERACTIVE HYDRO CRYSTALFLIES
+========================================= */
+#crystal-world {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 120;
+}
+.hydro-crystalfly {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 65px;
+    height: 65px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform;
+    touch-action: manipulation;
+}
+.hydro-crystalfly:hover {
+    background: transparent;
+    box-shadow: none;
+}
+.hydro-crystalfly img,
+.hydro-crystalfly svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px #e48ff6)
+        drop-shadow(0 0 15px #eb48f0);
+    animation: crystalFlutter .35s infinite alternate,
+        crystalGlow 2s infinite ease-in-out;
+}
+.hydro-crystalfly.captured {
+    pointer-events: none;
+}
+.hydro-crystalfly.captured img,
+.hydro-crystalfly.captured svg {
+    animation: crystalCapture .6s forwards;
+}
+.crystal-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #efc2fa;
+    box-shadow: 0 0 15px #df7ff5;
+    transform: rotate(45deg);
+    pointer-events: none;
+    animation: crystalBurst .8s ease-out forwards;
+}
+#crystal-inventory {
+    position: fixed;
+    top: 85px;
+    right: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    border: 1px solid #cda0b888;
+    border-radius: 8px;
+    background: #290a2bdd;
+    backdrop-filter: blur(12px);
+    z-index: 210;
+    font-size: 12px;
+}
+.core-icon {
+    color: #e89ef7;
+    font-size: 25px;
+    text-shadow: 0 0 15px #e48ff6;
+}
+#core-count {
+    color: var(--gold);
+    font-size: 18px;
+}
+body.loading #crystal-world,
+body.loading #crystal-inventory {
+    visibility: hidden;
+}
+/* =========================================
+   HYDRO SLIME
+========================================= */
+#slime {
+    position: fixed;
+    bottom: 90px;
+    right: 25px;
+    width: 85px;
+    height: 85px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    z-index: 180;
+    animation: bounce 2s infinite;
+}
+#slime:hover {
+    background: transparent;
+    box-shadow: none;
+}
+#slime img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.slime-fallback {
+    display: grid;
+    place-items: center;
+    width: 75px;
+    height: 65px;
+    border-radius: 60% 60% 40% 40%;
+    background: radial-gradient(
+        circle at 30% 20%,
+        #faebfd,
+        #c94cdd,
+        #9923a0
+    );
+    border: 2px solid #edacf8;
+    color: #4d0e52;
+    font-size: 25px;
+    box-shadow: 0 0 25px #e36df366;
+}
+/* =========================================
+   BUBBLES AND SPARKLES
+========================================= */
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 10;
+}
+.bubble {
+    position: absolute;
+    bottom: -60px;
+    border-radius: 50%;
+    border: 1px solid #f0b7f966;
+    background: radial-gradient(
+        circle at 30% 20%,
+        #ffffff66,
+        transparent 60%
+    );
+    animation: rise linear infinite;
+}
+/* =========================================
+   MUSIC PLAYER
+========================================= */
+.music-player {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 220;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #cda0b866;
+    border-radius: 10px;
+    background: #290a2be8;
+    backdrop-filter: blur(15px);
+}
+.music-player button {
+    padding: 9px 13px;
+}
+.music-player small {
+    display: block;
+    color: var(--gold);
+    font-size: 10px;
+}
+.music-player input {
+    width: 65px;
+    accent-color: #eb93f6;
+}
+/* =========================================
+   NOTIFICATIONS AND DIALOGS
+========================================= */
+#notification {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translate(-50%, -30px);
+    width: min(420px, 90vw);
+    background: #431245f5;
+    border: 1px solid var(--gold);
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 500;
+    transition: .4s;
+}
+#notification.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+#notification h3 {
+    color: var(--gold);
+    margin-bottom: 10px;
+}
+dialog {
+    margin: auto;
+    width: min(600px, 90vw);
+    padding: 35px;
+    background: #461648;
+    color: white;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+}
+dialog::backdrop {
+    background: #000000bb;
+    backdrop-filter: blur(6px);
+}
+dialog h2 {
+    color: var(--gold);
+    margin-bottom: 20px;
+}
+dialog p {
+    line-height: 1.8;
+}
+dialog button {
+    margin-top: 25px;
+}
+#lightbox img {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+}
+footer {
+    text-align: center;
+    padding: 45px 20px 100px;
+    border-top: 1px solid #cda0b833;
+    color: #d1b1d4;
+    font-size: 12px;
+    line-height: 2;
+}
+footer button {
+    margin: 20px 5px;
+}
+/* =========================================
+   ANIMATIONS
+========================================= */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+}
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-25px)
+                   scale(.95, 1.08);
+    }
+}
+@keyframes rise {
+    from {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    15% {
+        opacity: .8;
+    }
+    85% {
+        opacity: .6;
+    }
+    to {
+        transform: translateY(-115vh);
+        opacity: 0;
+    }
+}
+@keyframes swim {
+    from {
+        left: -150px;
+    }
+    to {
+        left: 110%;
+    }
+}
+@keyframes rays {
+    from {
+        transform: rotate(-8deg);
+    }
+    to {
+        transform: rotate(8deg);
+    }
+}
+@keyframes crystalFlutter {
+    from {
+        transform: scaleX(.55) rotate(-5deg);
+    }
+    to {
+        transform: scaleX(1) rotate(5deg);
+    }
+}
+@keyframes crystalGlow {
+    0%, 100% {
+        opacity: .8;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+@keyframes crystalCapture {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    40% {
+        transform: scale(1.5);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+@keyframes crystalBurst {
+    from {
+        transform: translate(0, 0)
+                   rotate(45deg) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translate(var(--dx), var(--dy))
+                   rotate(180deg) scale(0);
+        opacity: 0;
+    }
+}
+/* =========================================
+   RESPONSIVE MOBILE DESIGN
+========================================= */
+@media (max-width: 768px) {
+    nav {
+        padding: 12px 5%;
+    }
+    #menu-button {
+        display: block;
+    }
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 25px;
+        background: #290a2bf5;
+        flex-direction: column;
+        text-align: center;
+    }
+    .nav-links.open {
+        display: flex;
+    }
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+    .character {
+        width: 44vw;
+        opacity: .75;
+    }
+    .hero-content {
+        padding: 20px;
+    }
+    section:not(.hero) {
+        padding: 80px 6%;
+    }
+    .music-player {
+        gap: 7px;
+    }
+    .music-player input {
+        width: 45px;
+    }
+    #slime {
+        width: 65px;
+        right: 12px;
+    }
+    .hydro-crystalfly {
+        width: 48px;
+        height: 48px;
+    }
+    #crystal-inventory {
+        top: 75px;
+        right: 10px;
+        font-size: 10px;
+    }
+    .intro-controls {
+        left: 10px;
+        right: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .intro-controls button {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+}
+/* ===== FONTAINE WORLD ENGINE / immersive HUD ===== */
+:root {
+    --shade: .38;
+    --media-opacity: 1;
+    --gold: #dcadc6;
+    --blue: #efb3f9;
+}
+body {
+    background: #2e0b2f;
+    isolation: isolate;
+}
+#world-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    background: #2e0b2f;
+    pointer-events: none;
+}
+.world-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 60% 12%,var(--scene-color),#290b2b 76%);
+}
+.world-scene.active {
+    opacity: 1;
+}
+.world-media {
+    position: absolute;
+    inset: -7%;
+    width: 114%;
+    height: 114%;
+    object-fit: cover;
+    opacity: var(--media-opacity);
+    will-change: transform;
+}
+.world-video {
+    opacity: 0;
+    transition: opacity .7s;
+}
+.world-video.ready {
+    opacity: var(--media-opacity);
+}
+.world-rays {
+    position: absolute;
+    inset: -15%;
+    background: repeating-conic-gradient(from 130deg at 50% 0%,transparent 0deg 17deg,#f3c4fa14 17deg 23deg);
+    mix-blend-mode: screen;
+    animation: rays 11s ease-in-out infinite alternate;
+}
+.world-mist {
+    position: absolute;
+    inset: -10%;
+    background: radial-gradient(ellipse at 20% 90%,#e38ef624,transparent 60%),radial-gradient(ellipse at 80% 20%,#f8ddfc19,transparent 45%);
+    animation: mist-drift 13s ease-in-out infinite alternate;
+}
+.world-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,#24072444,transparent 40%,#24072477),rgb(0 12 25 / var(--shade));
+}
+.world-ornament {
+    position: absolute;
+    inset: 12% 5%;
+    border: 1px solid #dcadc629;
+    transform: rotate(-2deg);
+    border-radius: 50% 50% 15% 15%;
+    box-shadow: 0 0 80px #eb93f616 inset;
+}
+.world-ornament:after {
+    content: '✧';
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    font-size: 35px;
+    color: #f8d8fc55;
+}
+.world-scene[data-region=underwater] .world-rays {
+    opacity: 1.6;
+}
+.world-scene[data-region=underwater] .world-mist {
+    background: repeating-radial-gradient(ellipse at 30% 10%,#e69cf70a 0 2%,transparent 3% 9%);
+}
+section,section.hero,section#about,section#skills,section#projects,section#underwater,section#facts,section#gallery,section#contact {
+    background: transparent;
+    isolation: auto;
+    min-height: 85svh;
+    scroll-margin-top: 68px;
+}
+section:not(.hero) {
+    padding: 105px 7% 90px;
+}
+section:not(.hero):before {
+    content: '◇';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    color: var(--gold);
+    text-shadow: 0 0 18px #e89df7;
+    font-size: 24px;
+    transform: translateX(-50%);
+}
+section.hero {
+    isolation: isolate;
+    min-height: 650px;
+}
+.hero .character {
+    z-index: 0;
+    pointer-events: none;
+}
+.hero-content {
+    z-index: 3;
+    max-width: 690px;
+    background: radial-gradient(ellipse,#290a2b9c,transparent 75%);
+}
+.hero-rank {
+    margin: 25px auto 0;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+}
+.glass {
+    background: linear-gradient(145deg,#561e5ad9,#330d33eb);
+    border-radius: 4px 22px 4px 22px;
+    position: relative;
+}
+.glass:before {
+    content: '✧';
+    position: absolute;
+    top: 3px;
+    right: 10px;
+    color: #cda0b899;
+}
+.section-heading h2 {
+    filter: drop-shadow(0 2px 15px #000000);
+    letter-spacing: 2px;
+}
+.project-art {
+    font-size: 65px;
+    text-align: center;
+    color: var(--blue);
+    padding: 30px;
+    background: #eb94f612;
+    margin-bottom: 15px;
+}
+.project button {
+    margin-top: 14px;
+}
+.portrait-missing,.gallery-missing {
+    display: grid;
+    place-items: center;
+    min-height: 180px;
+    background: radial-gradient(ellipse,#7f3887,#3a0e3c);
+    color: var(--gold);
+    text-align: center;
+    padding: 20px;
+    letter-spacing: 1px;
+}
+.gallery-item button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+}
+.gallery-item img {
+    height: 240px;
+}
+.nav-links {
+    gap: 15px;
+}
+.nav-links a.active {
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold);
+}
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg,#e88df6,#e7b3cf);
+    z-index: 250;
+    box-shadow: 0 0 10px #efb4f9;
+}
+.underwater {
+    height: auto;
+    min-height: 90vh!important;
+}
+.underwater .light-rays {
+    opacity: .45;
+    z-index: -1;
+}
+.creature {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    min-width: 75px;
+    min-height: 75px;
+}
+.creature:hover {
+    background: transparent;
+    box-shadow: none;
+}
+.creature img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.creature-fallback {
+    font-size: 60px;
+    display: grid;
+    place-items: center;
+}
+.swimming-otter {
+    animation: otter-swim 16s ease-in-out infinite;
+    left: 7%;
+    top: 20%;
+    z-index: 6;
+}
+.meka {
+    animation: meka-idle 4s ease-in-out infinite;
+}
+.meka:active {
+    transform: scale(.8);
+}
+#loading-screen {
+    background: radial-gradient(ellipse at 50% 35%,#641e6b,#1c061b 75%);
+}
+#intro-video {
+    object-fit: contain;
+    z-index: -2;
+    opacity: 0;
+    transition: opacity .7s;
+}
+#intro-video.ready {
+    opacity: 1;
+}
+#intro-video.cover {
+    object-fit: cover;
+}
+.intro-overlay {
+    z-index: -1;
+    background: linear-gradient(0deg,#1c051bc9,transparent 40%,#1c051b55);
+}
+#loading-screen:before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border: 1px solid #dcadc655;
+    pointer-events: none;
+    z-index: 3;
+}
+#loading-screen:after {
+    content: '';
+    position: absolute;
+    width: clamp(220px,60vw,530px);
+    aspect-ratio: 1;
+    border: 1px dashed #efb3f944;
+    border-radius: 50%;
+    animation: spin 45s linear infinite;
+    pointer-events: none;
+}
+.intro-content {
+    z-index: 4;
+    align-self: end;
+    margin-bottom: 90px;
+    padding: 12px 20px;
+}
+.intro-content h1 {
+    font-size: clamp(35px,7vw,78px);
+    margin: 3px 0;
+}
+.intro-content .hydro-symbol {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 6px;
+}
+.intro-content .loading-bar {
+    margin: 13px auto;
+}
+.intro-content p {
+    line-height: 1.4;
+}
+.intro-controls {
+    z-index: 5;
+    bottom: 25px;
+    left: 22px;
+    right: 22px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.intro-controls button {
+    background: #290a2bb8;
+}
+.intro-content button {
+    background: #411045e6;
+}
+.intro-content .eyebrow {
+    text-shadow: 0 2px 4px #000000;
+}
+.intro-content h1 {
+    text-shadow: 0 3px 22px #000000;
+}
+.intro-content #intro-status {
+    margin-top: 8px;
+}
+.loading #game-hud,.loading #slime,.loading .music-player,.loading #chapter-toast {
+    visibility: hidden;
+}
+#game-hud {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 220;
+    display: flex;
+    gap: 6px;
+}
+#game-hud button {
+    padding: 10px 13px;
+    background: #320b33e8;
+    min-height: 44px;
+    border-radius: 5px;
+}
+#crystal-inventory {
+    cursor: pointer;
+    top: 78px;
+}
+#slime {
+    bottom: 83px;
+    width: 88px;
+    height: 88px;
+    animation: none;
+    overflow: visible;
+    transform-origin: 50% 100%;
+}
+#slime img,#slime .slime-fallback {
+    animation: slime-bounce 1.9s infinite;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 0 12px #e176f466);
+}
+#slime .slime-fallback {
+    width: 100%;
+    height: 76%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    font-size: 21px;
+}
+#slime-label {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+    background: #3c0d3edb;
+    padding: 4px 7px;
+    border-radius: 8px;
+    border: 1px solid #f0b7f955;
+}
+.pat-hand {
+    position: absolute;
+    left: 28%;
+    top: -40%;
+    font-size: 35px;
+    opacity: 0;
+    pointer-events: none;
+}
+#slime.patted .pat-hand {
+    animation: headpat .48s ease-out;
+}
+#slime.patted img,#slime.patted .slime-fallback {
+    animation: slime-pat .5s ease-out;
+}
+#slime.flat img,#slime.flat .slime-fallback {
+    animation: none;
+    transform: translateY(12px) scale(1.3,.18);
+}
+#slime.regrow img,#slime.regrow .slime-fallback {
+    animation: regenerate 1.2s cubic-bezier(.2,.8,.2,1) both;
+}
+#slime.flat .pat-hand {
+    opacity: 0;
+}
+.fly-wing-left,.fly-wing-right {
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+    animation: wing-left .26s alternate infinite;
+}
+.fly-wing-right {
+    transform-origin: 0 50%;
+    animation-name: wing-right;
+}
+.hydro-crystalfly svg {
+    animation: none!important;
+}
+.hydro-crystalfly {
+    z-index: 1;
+}
+.hydro-crystalfly:focus-visible {
+    outline: 2px solid #ffffff;
+}
+.fly-trail {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f3d4fc;
+    box-shadow: 0 0 8px 2px #e077f4;
+    pointer-events: none;
+    animation: trail .75s linear forwards;
+}
+.spark {
+    position: absolute;
+    color: #fbeafd;
+    animation: twinkle 3s ease-in-out infinite;
+    font-size: 12px;
+}
+.crystal-particle {
+    z-index: 9;
+}
+.game-dialog,dialog {
+    max-height: 85svh;
+    overflow: auto;
+    background: linear-gradient(145deg,#561e5b,#330d33);
+    border-radius: 5px 24px 5px 24px;
+    box-shadow: 0 0 75px #e682f522;
+}
+dialog[open] {
+    animation: dialog-in .25s ease-out;
+}
+.dialog-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.dialog-top button {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 20px;
+}
+.settings {
+    display: grid;
+    gap: 12px;
+}
+.settings label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+}
+.settings input {
+    accent-color: #eba0f7;
+    max-width: 50%;
+}
+.settings select {
+    background: #461648;
+    color: #ffffff;
+    border: 1px solid #cda0b888;
+    padding: 8px;
+    max-width: 60%;
+}
+.setting-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+.setting-actions button,.settings button {
+    margin: 0;
+    padding: 10px;
+    font-size: 12px;
+}
+.small {
+    font-size: 11px;
+    color: #e6cbe8;
+}
+.quest-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #cda0b833;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+.quest-row span:last-child {
+    color: var(--gold);
+}
+.quest-progress {
+    height: 6px;
+    background: #ffffff22;
+    margin: 8px 0 15px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.quest-progress i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg,#e587f5,#dcadc6);
+}
+.map-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+.map-grid button {
+    margin: 0;
+    text-align: left;
+    padding: 14px;
+}
+.map-grid small {
+    display: block;
+    color: #e0bce6;
+    margin-top: 5px;
+}
+#chapter-toast {
+    position: fixed;
+    top: 130px;
+    left: 50%;
+    transform: translate(-50%,-8px);
+    opacity: 0;
+    z-index: 130;
+    color: #f5d2e5;
+    font-family: Cinzel,Georgia,serif;
+    font-size: clamp(14px,3vw,24px);
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 2px 15px #000000;
+    transition: .5s;
+}
+#chapter-toast.show {
+    opacity: 1;
+    transform: translate(-50%,0);
+}
+#teleport-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse,#f7e0fc,#993fa6 65%,#3b0e3d);
+    transition: opacity .32s;
+}
+#teleport-flash.flash {
+    opacity: .93;
+}
+#lightbox video,#lightbox img {
+    max-width: 100%;
+    max-height: 65vh;
+}
+.gallery-item video {
+    background: #3a0e3c;
+}
+.reveal {
+    opacity: 1;
+    transform: none;
+}
+.motion-on .reveal.pending {
+    opacity: 0;
+    transform: translateY(30px);
+}
+.motion-on .reveal.visible {
+    opacity: 1;
+    transform: none;
+}
+.motion-off *, .motion-off *:before,.motion-off *:after {
+    animation: none!important;
+    transition: none!important;
+    scroll-behavior: auto!important;
+}
+.motion-off .reveal {
+    opacity: 1!important;
+    transform: none!important;
+}
+.motion-off #slime.flat img,.motion-off #slime.flat .slime-fallback {
+    transform: scale(1.3,.18);
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@keyframes mist-drift {
+    to {
+        transform: translate(4%,-2%) scale(1.06);
+    }
+}
+@keyframes wing-left {
+    to {
+        transform: scaleX(.28) rotate(-7deg);
+    }
+}
+@keyframes wing-right {
+    to {
+        transform: scaleX(.28) rotate(7deg);
+    }
+}
+@keyframes trail {
+    to {
+        opacity: 0;
+        transform: scale(.1);
+    }
+}
+@keyframes twinkle {
+    50% {
+        opacity: .15;
+        transform: scale(.5);
+    }
+}
+@keyframes slime-bounce {
+    0%,100% {
+        transform: translateY(0) scale(1.12,.82);
+    }
+    42% {
+        transform: translateY(-27px) scale(.87,1.12);
+    }
+    72% {
+        transform: translateY(-5px) scale(1,1);
+    }
+}
+@keyframes headpat {
+    0% {
+        opacity: 0;
+        transform: translateY(-15px) rotate(-18deg);
+    }
+    35%,70% {
+        opacity: 1;
+        transform: translateY(15px) rotate(10deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+@keyframes slime-pat {
+    30% {
+        transform: scale(1.2,.65);
+    }
+    70% {
+        transform: scale(.94,1.08);
+    }
+}
+@keyframes regenerate {
+    0% {
+        transform: scale(1.3,.18);
+    }
+    55% {
+        transform: scale(.8,1.24);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+@keyframes otter-swim {
+    0%,100% {
+        transform: translate(0,0) rotate(-5deg);
+    }
+    48% {
+        transform: translate(65vw,65px) rotate(6deg);
+    }
+    50% {
+        transform: translate(65vw,65px) scaleX(-1);
+    }
+    98% {
+        transform: translate(0,0) scaleX(-1);
+    }
+}
+@keyframes meka-idle {
+    50% {
+        transform: translateY(-7px) rotate(5deg);
+    }
+}
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media(max-width:1050px) {
+    #menu-button {
+        display: block;
+    }
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 20px;
+        background: #290a2bf5;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-links.open {
+        display: flex;
+    }
+}
+@media(max-width:768px) {
+    section:not(.hero) {
+        padding: 90px 5% 75px;
+    }
+    .hero .character {
+        width: 40vw;
+        opacity: .55;
+    }
+    .intro-content {
+        margin-bottom: 125px;
+    }
+    .intro-controls {
+        bottom: 16px;
+        gap: 6px;
+    }
+    .intro-controls button {
+        font-size: 11px;
+        padding: 8px;
+    }
+    .music-player {
+        bottom: 12px;
+        left: 8px;
+        padding: 5px;
+        gap: 4px;
+    }
+    .music-player small {
+        font-size: 8px;
+    }
+    .music-player #music-status {
+        max-width: 70px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+    .music-player input {
+        display: none;
+    }
+    .music-player button {
+        padding: 8px;
+    }
+    .music-player #music-mute {
+        display: none;
+    }
+    #game-hud {
+        right: 8px;
+        bottom: 12px;
+        gap: 4px;
+    }
+    #game-hud button {
+        font-size: 11px;
+        padding: 8px;
+        min-height: 40px;
+    }
+    #slime {
+        right: 12px;
+        bottom: 72px;
+        width: 65px;
+        height: 65px;
+    }
+    .swimming-otter {
+        width: 80px;
+    }
+    .setting-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+    dialog {
+        padding: 20px;
+    }
+    #crystal-inventory {
+        top: 68px;
+    }
+    .hero {
+        min-height: 550px!important;
+    }
+}
+@media(max-height:550px) {
+    .intro-content {
+        margin-bottom: 60px;
+    }
+    .intro-content .hydro-symbol,.intro-content .eyebrow {
+        display: none;
+    }
+    .intro-content h1 {
+        font-size: 35px;
+    }
+    .intro-controls {
+        bottom: 12px;
+    }
+    .intro-content .loading-bar {
+        margin: 5px auto;
+    }
+}
+/* Explicit user override of OS reduced motion. */
+@media(prefers-reduced-motion:reduce) {
+    .motion-on .hydro-crystalfly img {
+        animation: crystalFlutter .35s infinite alternate!important;
+    }
+    .motion-on .fly-wing-left {
+        animation: wing-left .26s infinite alternate!important;
+    }
+    .motion-on .fly-wing-right {
+        animation: wing-right .26s infinite alternate!important;
+    }
+    .motion-on #slime:not(.flat):not(.patted):not(.regrow) img,.motion-on #slime:not(.flat):not(.patted):not(.regrow) .slime-fallback {
+        animation: slime-bounce 1.9s infinite!important;
+    }
+    .motion-on .world-scene {
+        transition: opacity 1.1s!important;
+    }
+    .motion-on .world-rays {
+        animation: rays 11s infinite alternate!important;
+    }
+    .motion-on .world-mist {
+        animation: mist-drift 13s infinite alternate!important;
+    }
+    .motion-on .character img {
+        animation: float 6s infinite!important;
+    }
+}
+[hidden] {
+    display: none!important;
+}
+.motion-on .intro-content {
+    transition: opacity .6s;
+}
+.motion-on .world-video {
+    transition: opacity .7s;
+}
+.music-player:has(#music-toggle[aria-pressed=true]) #music-status:before {
+    content: '▂▅▃ ';
+    color: #ecabf8;
+    animation: twinkle 1s infinite;
+}
+.creature:focus-visible {
+    outline: 2px solid #efb3f9;
+}
+.hydro-crystalfly:hover {
+    filter: brightness(1.2);
+}
+/* ===== Cinematic Fontaine opening: full-screen video + original title ===== */
+#loading-screen {
+    background: radial-gradient(ellipse at 50% 30%,#722978,#1c061b 75%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    isolation: isolate;
+    overflow: hidden;
+    outline: none;
+}
+#intro-video,#intro-video.cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -3;
+    opacity: 0;
+    transition: opacity .7s;
+    pointer-events: none;
+}
+#intro-video.ready {
+    opacity: 1;
+}
+#loading-screen .intro-overlay {
+    z-index: -2;
+    background: linear-gradient(0deg,#1c051be8 0%,#1c051b70 27%,transparent 60%,#1c051b30);
+    pointer-events: none;
+}
+#loading-screen::before {
+    inset: 12px;
+    border: 1px solid #dcadc655;
+}
+#loading-screen::after {
+    display: none;
+}
+#loading-screen .intro-content {
+    margin-bottom: clamp(22px,6vh,65px);
+    padding: 12px 20px;
+    max-width: 95vw;
+    z-index: 4;
+}
+#loading-screen .intro-content h1 {
+    font-size: clamp(38px,7vw,86px);
+    letter-spacing: .12em;
+    color: #f9e1ee;
+    line-height: 1.1;
+}
+#loading-screen .hydro-symbol {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 8px;
+}
+#loading-screen .loading-bar {
+    margin: 14px auto 10px;
+}
+#loading-screen #enter-button {
+    background: #370c38d9;
+    padding: 11px 24px;
+    border-color: #d7acc3;
+    box-shadow: 0 0 22px #e891f622;
+}
+#loading-screen #intro-status {
+    font-size: 11px;
+    margin: 8px 0 0;
+    color: #fceafd;
+}
+#loading-screen.finished {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+@media(max-height:500px) {
+    #loading-screen .intro-content {
+        margin-bottom: 8px;
+    }
+    #loading-screen .intro-content h1 {
+        font-size: 33px;
+    }
+    #loading-screen .hydro-symbol {
+        display: none;
+    }
+    #loading-screen .loading-bar {
+        margin: 5px auto;
+    }
+}
+/* Real JPG/PNG sprites keep the original flight and flutter animation. */
+.hydro-crystalfly img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center;
+    user-select: none;
+    pointer-events: none;
+}
+/* ===== Roaming Fontaine creature encounters ===== */
+#encounter-world {
+    position: fixed;
+    inset: 0;
+    z-index: 125;
+    pointer-events: none;
+    overflow: hidden;
+}
+body.loading #encounter-world {
+    visibility: hidden;
+}
+#encounter-world .roaming-creature {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: clamp(72px,10vw,112px);
+    height: clamp(72px,10vw,112px);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    animation: none;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform,opacity;
+    touch-action: manipulation;
+}
+#encounter-world .roaming-creature.encounter-clickable {
+    pointer-events: auto;
+}
+.roaming-creature .encounter-body {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    filter: drop-shadow(0 0 11px #e587f588);
+}
+.roaming-creature img,.roaming-creature .creature-fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.roaming-creature .encounter-body>img,.roaming-creature .encounter-body>.creature-fallback {
+    transform: scaleX(var(--facing,1));
+}
+.roaming-creature .encounter-tag {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+    color: #f7dbea;
+    background: #320b33e8;
+    border: 1px solid #cda0b888;
+    padding: 4px 7px;
+    border-radius: 9px;
+    pointer-events: none;
+}
+#encounter-world .roaming-creature:focus-visible {
+    outline: 2px solid #efb3f9;
+    outline-offset: 4px;
+}
+.motion-on .roaming-creature.encounter-react .encounter-body {
+    animation: encounter-happy .65s ease-in-out;
+}
+@keyframes encounter-happy {
+    0%,100% {
+        transform: scale(1);
+    }
+    35% {
+        transform: translateY(-16px) rotate(-8deg) scale(1.12);
+    }
+    70% {
+        transform: translateY(3px) rotate(7deg) scale(.93);
+    }
+}
+/* ===== LUXURY FONTAINE EDITION · typography, choreography and Hydro UI ===== */
+:root {
+    --ivory: #f9e2ee;
+    --gold: #d8aac3;
+    --gold-soft: #d099b766;
+    --blue: #f1bdfa;
+    --panel: #320d33;
+    --ease: cubic-bezier(.2,.75,.2,1);
+}
+nav {
+    background: linear-gradient(180deg,#320c32f5,#2d0c2edb);
+    box-shadow: 0 8px 40px #00000044;
+    border-bottom: 1px solid #d099b766;
+    padding-block: 15px;
+}
+nav .logo {
+    font-weight: 700;
+    letter-spacing: .19em;
+    text-shadow: 0 0 20px #e689f544;
+}
+.nav-links a {
+    position: relative;
+    display: inline-block;
+    padding: 7px 0;
+    color: #f6eaf7;
+    transition: color .3s,text-shadow .3s;
+}
+.nav-links a:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,transparent,var(--gold),transparent);
+    transform: scaleX(0);
+    transition: transform .35s var(--ease);
+}
+.nav-links a:hover,.nav-links a.active {
+    color: var(--ivory);
+    text-shadow: 0 0 12px #edaff988;
+}
+.nav-links a:hover:after,.nav-links a.active:after {
+    transform: scaleX(1);
+}
+.hero-content {
+    max-width: 760px;
+    width: min(94%,760px);
+    padding: clamp(24px,5vw,62px);
+    position: relative;
+    background: radial-gradient(ellipse,#2c0a2eab,transparent 72%);
+}
+.hero-content h1 {
+    font-size: clamp(50px,9vw,118px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: .025em;
+    text-shadow: 0 4px 32px #2b082c,0 0 42px #ea92f666;
+}
+.hero-content .eyebrow,.section-heading .eyebrow {
+    letter-spacing: .26em;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+}
+.hero-content p:not(.eyebrow) {
+    font-size: clamp(13px,1.5vw,17px);
+    color: #faedfc;
+    line-height: 1.7;
+}
+.hero-content:before,.hero-content:after {
+    content: '✧';
+    position: absolute;
+    color: var(--gold);
+    font-size: 27px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-shadow: 0 0 16px #f1c2fa88;
+    pointer-events: none;
+}
+.hero-content:before {
+    top: 0;
+}
+.hero-content:after {
+    bottom: 0;
+}
+.section-heading {
+    max-width: 900px;
+    margin: 0 auto 54px;
+    position: relative;
+    isolation: isolate;
+}
+.section-heading h2,#underwater h2 {
+    font-size: clamp(32px,5vw,66px);
+    line-height: 1.13;
+    letter-spacing: .025em;
+    color: var(--ivory);
+    text-shadow: 0 3px 20px #230b23,0 0 35px #eeb2f935;
+    margin: 14px 0;
+}
+.section-heading .ornament,.hero-content .ornament {
+    font-size: 15px;
+    color: var(--gold);
+    letter-spacing: .35em;
+    text-shadow: 0 0 20px #e482f566;
+}
+.chapter-index {
+    font-family: Cinzel,Georgia,serif;
+    font-size: 10px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: #e7c6eb;
+    display: block;
+    margin-bottom: 12px;
+}
+.chapter-line {
+    height: 1px;
+    width: min(220px,62%);
+    background: linear-gradient(90deg,transparent,#c091aa,transparent);
+    margin: 14px auto 0;
+    transform-origin: center;
+    position: relative;
+}
+.chapter-line:before,.chapter-line:after {
+    content: '◆';
+    position: absolute;
+    top: -6px;
+    font-size: 9px;
+    color: #cea6bc;
+}
+.chapter-line:before {
+    left: 0;
+}
+.chapter-line:after {
+    right: 0;
+}
+.glass,details,.gallery-item {
+    position: relative;
+    border: 1px solid #caa2b865;
+    border-radius: 7px;
+    background: linear-gradient(145deg,#4f1c51e8,#330e34e8);
+    box-shadow: 0 18px 55px #00000055,inset 0 1px 0 #ffffff11;
+    transition: box-shadow .4s,border-color .4s,background .4s;
+    overflow: hidden;
+}
+.glass:before,.glass:after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    z-index: 1;
+}
+.glass:before {
+    top: 5px;
+    left: 5px;
+    border-top: 1px solid #d8aac3;
+    border-left: 1px solid #d8aac3;
+}
+.glass:after {
+    bottom: 5px;
+    right: 5px;
+    border-bottom: 1px solid #d8aac3;
+    border-right: 1px solid #d8aac3;
+}
+.glass:hover,details:hover,.gallery-item:hover {
+    border-color: #f1c0fa99;
+    box-shadow: 0 18px 50px #00000066,0 0 28px #e875f420,inset 0 1px 0 #ffffff22;
+}
+.glass h3,.glass h2,dialog h2 {
+    color: var(--ivory);
+    letter-spacing: .025em;
+    line-height: 1.3;
+}
+.glass p,details p {
+    color: #efe0f1;
+    line-height: 1.8;
+}
+.skill-icon,.contact-icon {
+    filter: drop-shadow(0 0 14px #de6ef355);
+    color: #f2c4fa;
+    transition: transform .5s var(--ease),filter .4s;
+}
+.skill-card:hover .skill-icon,.contact-card:hover .contact-icon {
+    transform: translateY(-4px) rotate(-7deg) scale(1.12);
+    filter: drop-shadow(0 0 20px #eaabf8);
+}
+/* Only interface controls receive ornate hover effects; creature transforms are untouched. */
+button.fontaine-control {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #c194ac;
+    border-radius: 4px;
+    color: #f9e1ee;
+    background: linear-gradient(135deg,#531f56,#380f3a 65%);
+    box-shadow: inset 0 0 0 3px #2e0d2e99,inset 0 0 0 4px #bb8ea62e,0 5px 16px #00000033;
+    transition: transform .3s var(--ease),box-shadow .35s,border-color .35s,background .35s,color .35s;
+    touch-action: manipulation;
+}
+button.fontaine-control:before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(110deg,transparent 20%,#f7dffc00 39%,#fcf1fe60 50%,transparent 61%);
+    transform: translateX(-125%);
+    transition: transform .65s var(--ease);
+}
+button.fontaine-control:after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border: 1px solid #f6d0fb00;
+    transition: border-color .3s;
+    pointer-events: none;
+}
+@media(hover:hover) {
+    .motion-on button.fontaine-control:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg,#6c3073,#4d184f);
+        border-color: #f6d3fb;
+        box-shadow: 0 0 24px #e78cf655,0 9px 22px #00000055,inset 0 0 15px #eca8f819;
+    }
+    .motion-on button.fontaine-control:hover:before {
+        transform: translateX(125%);
+    }
+    .motion-on button.fontaine-control:hover:after {
+        border-color: #f6d0fb55;
+    }
+}
+button.fontaine-control:focus-visible {
+    outline: 2px solid #f5d0fb;
+    outline-offset: 4px;
+}
+.motion-on button.fontaine-control:active {
+    transform: translateY(1px) scale(.97);
+}
+.hero-content button.fontaine-control,#loading-screen #enter-button.fontaine-control {
+    padding: 15px 34px;
+    letter-spacing: .09em;
+    font-weight: 600;
+    min-height: 48px;
+}
+#scroll-progress {
+    height: 3px;
+    background: linear-gradient(90deg,#e79cf7,#dcadc6);
+    box-shadow: 0 0 12px #e79cf7;
+}
+#chapter-toast {
+    max-width: min(90vw,620px);
+    padding: 12px 22px;
+    border-top: 1px solid #cda0b877;
+    border-bottom: 1px solid #cda0b877;
+    background: linear-gradient(90deg,transparent,#330b33d9,transparent);
+    letter-spacing: .07em;
+}
+/* Replay headings on re-entry, with a staggered reveal of the individual lines. */
+@keyframes hydro-text-in {
+    0% {
+        opacity: 0;
+        transform: translateY(22px);
+        clip-path: inset(0 0 100% 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        clip-path: inset(0 0 0 0);
+    }
+}
+@keyframes hydro-line-in {
+    from {
+        opacity: 0;
+        transform: scaleX(.12);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+@keyframes hydro-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(26px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.motion-on .choreograph.in-view>.eyebrow,.motion-on .choreograph.in-view>.chapter-index,.motion-on .choreograph.in-view>h1,.motion-on .choreograph.in-view>h2,.motion-on .choreograph.in-view>p,.motion-on .choreograph.in-view>.ornament,.motion-on .choreograph.in-view>button,.motion-on .choreograph.in-view>.hero-rank {
+    animation: hydro-text-in .85s var(--ease) backwards;
+    animation-delay: var(--line-delay,0ms);
+}
+.motion-on .choreograph.in-view>.chapter-line {
+    animation: hydro-line-in .9s var(--ease) both;
+    animation-delay: 420ms;
+}
+.motion-on .lux-card.in-view {
+    animation: hydro-card-in .75s var(--ease) backwards;
+    animation-delay: var(--card-delay,0ms);
+}
+.motion-off .choreograph>*,.motion-off .lux-card {
+    opacity: 1!important;
+    transform: none!important;
+    clip-path: none!important;
+}
+/* Motion preferences can be explicitly enabled from settings. */
+@media(prefers-reduced-motion:reduce) {
+    .motion-on .choreograph.in-view>* {
+        animation-name: hydro-text-in!important;
+        animation-duration: .85s!important;
+        animation-delay: var(--line-delay,0ms)!important;
+    }
+    .motion-on .choreograph.in-view>.chapter-line {
+        animation-name: hydro-line-in!important;
+    }
+    .motion-on .lux-card.in-view {
+        animation: hydro-card-in .75s var(--ease) backwards!important;
+    }
+}
+.hydro-click {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #f7dffc;
+    border-radius: 50%;
+    z-index: 700;
+    pointer-events: none;
+    box-shadow: 0 0 14px #e79af7;
+    animation: hydro-click .58s ease-out forwards;
+}
+@keyframes hydro-click {
+    from {
+        transform: translate(-50%,-50%) scale(.4);
+        opacity: .9;
+    }
+    to {
+        transform: translate(-50%,-50%) scale(5);
+        opacity: 0;
+    }
+}
+#underwater .underwater-copy {
+    max-width: 760px;
+    text-align: center;
+    padding: 30px 15px;
+    z-index: 1;
+}
+#underwater .underwater-copy p {
+    color: #f7dcfc;
+    text-shadow: 0 2px 10px #2c0a2e;
+}
+/* Optional local animated artwork, only visible if a file is present. */
+.hydro-art {
+    width: min(470px,100%);
+    margin: 32px auto 0;
+    padding: 5px;
+    border: 1px solid #bf93ab77;
+    background: #331035a8;
+    box-shadow: 0 15px 50px #00000044;
+    position: relative;
+}
+.hydro-art img {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    background: #290b2b;
+}
+.hydro-art figcaption {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: .18em;
+    color: var(--gold);
+    padding: 9px;
+}
+.motion-off .hydro-art,.motion-off .gallery-item:has(img[data-animated-gif]) img,.motion-off #lightbox-image[data-animated-gif] {
+    display: none!important;
+}
+.gif-paused {
+    display: none;
+    padding: 24px;
+    color: #ecd5ee;
+    text-align: center;
+    font-size: 12px;
+}
+.motion-off .gallery-item:has(img[data-animated-gif]) .gif-paused {
+    display: block;
+}
+/* Radio: compact on-screen controls and an accessible playlist modal. */
+.music-player {
+    border-radius: 6px;
+    background: linear-gradient(145deg,#4a1d4deb,#310c32f5);
+    box-shadow: 0 10px 35px #00000055;
+    max-width: calc(100vw - 32px);
+    gap: 8px;
+}
+.music-player #music-status {
+    display: block;
+    max-width: 125px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.music-player button {
+    min-height: 36px;
+    padding: 7px 10px;
+}
+.music-player .radio-label {
+    min-width: 0;
+}
+.music-player #radio-open {
+    color: var(--gold);
+}
+#radio-dialog {
+    width: min(620px,94vw);
+    padding: 25px;
+    max-height: 85svh;
+}
+#radio-dialog h2 {
+    margin: 10px 0 14px;
+}
+.radio-now {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 14px;
+    border: 1px solid #cba0b755;
+    background: #310b3299;
+    margin: 12px 0;
+}
+.radio-disc {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid #cba0b799;
+    background: repeating-radial-gradient(circle,#511c56 0 3px,#3a0e3d 4px 6px);
+    font-size: 22px;
+    color: #e6a8c9;
+}
+.radio-playing .radio-disc {
+    animation: spin 7s linear infinite;
+}
+.radio-track {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 7px;
+    margin: 7px 0;
+}
+.radio-track button {
+    margin: 0;
+    text-align: left;
+    padding: 10px 13px;
+}
+.radio-track .track-active {
+    border-color: #f0b8f9;
+    background: #632868;
+}
+.radio-track small {
+    display: block;
+    font-size: 10px;
+    color: #e1c5e4;
+    overflow-wrap: anywhere;
+    margin-top: 5px;
+}
+.radio-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+.radio-actions button {
+    margin: 0;
+}
+.radio-status {
+    font-size: 12px;
+    color: #e1c5e4;
+    margin: 9px 0;
+    min-height: 19px;
+}
+.radio-track button:last-child {
+    align-self: stretch;
+}
+@media(max-width:680px) {
+    nav {
+        padding: 10px 5%;
+    }
+    .hero-content {
+        padding: 28px 15px;
+    }
+    .section-heading {
+        margin-bottom: 35px;
+    }
+    .section-heading .eyebrow {
+        font-size: 9px;
+    }
+    .music-player {
+        bottom: 68px;
+        left: 9px;
+        gap: 5px;
+        padding: 6px;
+        max-width: calc(100vw - 100px);
+    }
+    .music-player input,.music-player #music-mute {
+        display: none;
+    }
+    .music-player #music-status {
+        max-width: 110px;
+    }
+    .music-player button {
+        padding: 7px 10px;
+    }
+    .radio-track {
+        grid-template-columns: minmax(0,1fr) auto;
+    }
+    .radio-track button {
+        font-size: 11px;
+    }
+    #radio-dialog {
+        padding: 17px;
+    }
+    .hero-content h1 {
+        font-size: clamp(46px,12vw,72px);
+    }
+    .chapter-index {
+        font-size: 9px;
+    }
+    #chapter-toast {
+        top: 120px;
+        font-size: 12px;
+    }
+}
+#underwater .hydro-art {
+    z-index: 2;
+    align-self: center;
+    width: min(360px,85%);
+    margin: 10px auto 0;
+}
+#underwater:has(.hydro-art:not([hidden])) {
+    height: auto;
+    min-height: 85svh;
+    align-content: center;
+    gap: 10px;
+}
+.loading .hero-content.in-view>* {
+    animation: none!important;
+}
+
+
+/* Keep cinematic backgrounds visible at native quality. */
+.world-video.ready { opacity: 1 !important; filter: none !important; }
+.world-shade { background: linear-gradient(180deg,#55184d22,transparent 45%,#3f153a66),rgb(10 17 55 / calc(var(--shade) * .4)); }
+</style>
+<style>
+
+.secret-art {
+    display: block;
+    width: min(100%,340px);
+    max-height: 45vh;
+    object-fit: contain;
+    margin: 16px auto;
+    border: 1px solid #cda0b8;
+    border-radius: 8px;
+}
+.character img {
+    cursor: pointer;
+}
+.secret-trigger {
+    margin: 12px auto;
+    display: block;
+}
+</style><style>
+
+:root {
+    --gold: #fde9fc;
+    --blue: #f1b3f9;
+    --moon: #fac3f6;
+}
+body {
+    background: #56174f;
+    color: #fef6fe;
+}
+#world-bg {
+    background: #56174f;
+}
+.world-scene {
+    background: radial-gradient(ellipse at 72% 28%,#d178cc 0%,#9a3e92 30%,#591c51 68%,#391034 100%);
+}
+.world-shade {
+    background: linear-gradient(180deg,#55184d44,transparent 45%,#3f153a99),rgb(10 17 55 / calc(var(--shade) * .65));
+}
+.world-ornament {
+    border-color: #fcdffc55;
+    box-shadow: 0 0 90px #f9b2f833 inset;
+}
+.world-mist {
+    background: radial-gradient(ellipse at 10% 90%,#efa1f766,transparent 55%),radial-gradient(ellipse at 85% 20%,#fac2ef55,transparent 50%);
+}
+nav {
+    background: #6c2565aa;
+    backdrop-filter: blur(22px);
+    border-color: #fbd1f966;
+}
+.nav-links a.active {
+    color: #ffffff;
+    border-color: #f8d3fb;
+}
+.glass,dialog,.music-player,#game-hud button {
+    background: linear-gradient(145deg,#c173bd5c,#6e2367bd);
+    backdrop-filter: blur(18px);
+    border: 1px solid #fcdffc80;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px #3b0d3455,inset 0 1px 0 #ffffff40;
+}
+.hero-content h1,.section-heading h2 {
+    color: #fef6fe;
+    text-shadow: 0 0 28px #f9b1f788,0 3px 20px #52184b;
+}
+.hero-content {
+    background: radial-gradient(ellipse,#692062b8,transparent 74%);
+}
+.hero-content .eyebrow,.section-heading .eyebrow,.hero-rank {
+    color: #fde3fc;
+}
+.fontaine-control {
+    border-color: #fde2fc!important;
+    color: #fef6fe!important;
+    background: linear-gradient(135deg,#d27cce77,#812e79cc)!important;
+    border-radius: 14px!important;
+}
+.fontaine-control:hover {
+    box-shadow: 0 0 28px #f5c4fa88!important;
+}
+.gallery-item {
+    border: 3px double #fde9fc;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 22px #f8abf355;
+}
+.moon-dial {
+    position: absolute;
+    z-index: 0;
+    width: min(65vw,680px);
+    aspect-ratio: 1;
+    border: 1px solid #fce3fd77;
+    border-radius: 50%;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 65px #f4adf855,inset 0 0 80px #fac2fa33;
+    pointer-events: none;
+}
+.moon-dial:before,.moon-dial:after {
+    content: '';
+    position: absolute;
+    inset: 5%;
+    border: 1px dashed #fdebfd66;
+    border-radius: 50%;
+}
+.moon-dial:after {
+    inset: 13%;
+    border-style: solid;
+}
+.moon-clock {
+    position: absolute;
+    top: 85px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    text-align: center;
+    color: #fef6fe;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 20px #f6b7f9;
+}
+.moon-clock time {
+    display: block;
+    font-size: clamp(24px,4vw,42px);
+    font-weight: 300;
+    letter-spacing: .08em;
+}
+.moon-clock small {
+    font-size: 10px;
+    letter-spacing: .15em;
+}
+.moon-dock {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 20px auto 0;
+    max-width: 440px;
+}
+.moon-dock a {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: #fef2fe;
+    text-decoration: none;
+    font-size: 10px;
+    min-width: 58px;
+}
+.moon-dock b {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    clip-path: polygon(50% 0,65% 28%,100% 36%,76% 60%,80% 100%,50% 82%,20% 100%,24% 60%,0 36%,35% 28%);
+    background: linear-gradient(145deg,#fef6fe,#e397e1);
+    color: #8f338a;
+    font-size: 21px;
+    transition: transform .3s;
+}
+.moon-dock a:hover b,.moon-dock a:focus-visible b {
+    transform: scale(1.16) rotate(8deg);
+}
+.moon-bloom {
+    position: absolute;
+    bottom: -30px;
+    left: 0;
+    width: 100%;
+    height: 170px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.moon-bloom i {
+    position: absolute;
+    bottom: var(--y);
+    left: var(--x);
+    width: var(--s);
+    aspect-ratio: 1;
+    background: radial-gradient(circle,#fcf1fe 0 8%,transparent 13%),radial-gradient(ellipse at 50% 22%,#f3c1fabb 0 20%,transparent 24%),radial-gradient(ellipse at 78% 50%,#f388f5bb 0 20%,transparent 24%),radial-gradient(ellipse at 50% 78%,#f9b0f8bb 0 20%,transparent 24%),radial-gradient(ellipse at 22% 50%,#f388f5bb 0 20%,transparent 24%);
+    filter: drop-shadow(0 0 9px #ee8bf6);
+    animation: moon-sway 5s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+}
+@keyframes moon-sway {
+    to {
+        transform: translateY(-8px) rotate(12deg);
+    }
+}
+@media(max-width:700px) {
+    .moon-clock {
+        top: 75px;
+    }
+    .moon-dial {
+        width: 95vw;
+    }
+    .hero-content {
+        padding: 18px;
+    }
+    .moon-dock {
+        gap: 6px;
+    }
+    .moon-dock b {
+        width: 39px;
+        height: 39px;
+    }
+    .moon-dock a {
+        min-width: 48px;
+    }
+    .hero .character {
+        opacity: .65;
+    }
+    .moon-bloom {
+        height: 100px;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .moon-bloom i {
+        animation: none;
+    }
+}
+
+</style><style>
+
+.celestial-chest {
+    position: relative;
+    width: clamp(160px,25vw,245px);
+    height: auto;
+    perspective: 700px;
+    isolation: isolate;
+    cursor: pointer;
+}
+.celestial-chest img {
+    width: 100%;
+    display: block;
+    filter: drop-shadow(0 12px 18px #e5a3ff88);
+    transition: transform .45s,filter .45s;
+}
+.celestial-chest:hover img {
+    transform: rotateY(-12deg) scale(1.08);
+    filter: drop-shadow(0 0 22px #ffd4ff);
+}
+.chest-halo {
+    position: absolute;
+    inset: 55% 0 0;
+    border: 1px solid #f6d2ff;
+    border-radius: 50%;
+    transform: rotateX(60deg);
+    box-shadow: 0 0 25px #e8a5ff,inset 0 0 25px #e8a5ff;
+    z-index: -1;
+}
+.celestial-chest.claimed img {
+    filter: drop-shadow(0 0 25px #ffe5b0);
+}
+.celestial-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    perspective: 900px;
+    z-index: 1;
+}
+.celestial-gem {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    perspective: 500px;
+    animation: celestial-bob 5s ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+.gem-solid {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: gem-spin 12s linear infinite;
+}
+.gem-solid i {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+    background: linear-gradient(135deg,#fff0fcaa,#d6a0ffbb 48%,#7340b7cc 49%,#f6b5e7aa);
+    border: 1px solid #fff;
+    transform: rotateY(var(--angle));
+    filter: drop-shadow(0 0 5px #f3b6ff);
+}
+@keyframes gem-spin {
+    to {
+        transform: rotateY(360deg) rotateZ(12deg);
+    }
+}
+@keyframes celestial-bob {
+    50% {
+        transform: translateY(-22px);
+    }
+}
+.celestial-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(70vw,680px);
+    aspect-ratio: 1;
+    border: 1px solid #f7caff55;
+    border-radius: 50%;
+    transform: translate(-50%,-50%) rotateX(64deg);
+    box-shadow: 0 0 36px #d89fff44,inset 0 0 30px #d89fff33;
+}
+.celestial-ring:after {
+    content: '';
+    position: absolute;
+    inset: 12%;
+    border: 2px dashed #f9d8ff66;
+    border-radius: 50%;
+    animation: orbit-spin 30s linear infinite;
+}
+@keyframes orbit-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.glass.celestial-tilt {
+    transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition: transform .22s ease,box-shadow .3s;
+    box-shadow: 0 16px 40px #1b082a66, inset 0 1px 0 #ffe8ff55;
+}
+.glass.celestial-tilt:hover {
+    box-shadow: 0 20px 55px #d58bff44,inset 0 1px 0 #ffe8ff99;
+}
+.celestial-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    color: #ffe4ff;
+    text-shadow: 0 0 9px #e9a5ff;
+    font-size: var(--sz);
+    animation: celestial-sparkle .8s ease-out forwards;
+}
+@keyframes celestial-sparkle {
+    to {
+        transform: translate(var(--dx),var(--dy)) rotate(100deg) scale(.15);
+        opacity: 0;
+    }
+}
+.celestial-chest.pop img {
+    animation: chest-pop .65s ease;
+}
+@keyframes chest-pop {
+    35% {
+        transform: scale(1.18) rotate(-7deg);
+    }
+    70% {
+        transform: scale(.94) rotate(4deg);
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .celestial-scene,.celestial-spark {
+        display: none;
+    }
+    .celestial-chest,.celestial-chest img {
+        animation: none!important;
+    }
+    .glass.celestial-tilt {
+        transform: none!important;
+    }
+}
+body.no-motion .celestial-scene {
+    display: none;
+}
+
+
+/* Clear, native-resolution cinematic display. Cover fills the viewport. */
+#loading-screen #intro-video,
+#loading-screen #intro-video.cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    image-rendering: auto;
+    filter: none !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+}
+#loading-screen .intro-overlay {
+    backdrop-filter: none !important;
+    background: linear-gradient(to top, rgba(25,5,35,.65), transparent 45%);
+}
+
+/* Fontaine gate: cinematic loading ceremony */
+.gate-ceremony { display:none; position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+#loading-screen.entering .gate-ceremony { display:grid; place-items:center; background:radial-gradient(ellipse at center,#f4b8ff22,transparent 45%,#21092599); }
+.gate-ring { position:absolute; width:min(48vw,340px); aspect-ratio:1; border:1px solid #f9d9ffbb; border-radius:50%; box-shadow:0 0 32px #e7a3ff88,inset 0 0 24px #e7a3ff44; animation:gate-spin 4s linear infinite; }
+.gate-ring:before { content:'✦'; position:absolute; top:-13px; left:50%; color:#fff1ff; font-size:24px; text-shadow:0 0 18px #fff; }
+.gate-ring.inner { width:min(38vw,270px); border:2px dashed #f9d9ff88; animation-direction:reverse; }
+.gate-ring.outer { width:min(58vw,410px); border:1px dotted #f9d9ff99; animation-duration:7s; }
+.gate-gem { color:#fff0ff; font-size:clamp(48px,9vw,95px); text-shadow:0 0 25px #fff,0 0 60px #e58bff; animation:gate-pulse 1.2s ease-in-out infinite alternate; }
+.gate-spark { position:absolute; left:var(--x); bottom:-25px; color:#ffe5ff; font-size:var(--size); text-shadow:0 0 12px #fff; animation:gate-rise 2s var(--delay) ease-out infinite; }
+#loading-screen.entering .intro-content { animation:gate-content .45s ease both; }
+#loading-screen.entering .intro-content .hydro-symbol,#loading-screen.entering .intro-content .eyebrow,#loading-screen.entering .intro-content h1,#loading-screen.entering .intro-content h1+p,#loading-screen.entering #enter-button { display:none; }
+#loading-screen.entering .loading-bar { width:min(72vw,420px); height:6px; border-radius:20px; background:#f8d9ff33; box-shadow:0 0 0 1px #f5c8ff77,0 0 25px #e6a0ff55; }
+#loading-screen.entering #loading-progress { background:linear-gradient(90deg,#c07ee9,#ffd4ed,#fff); box-shadow:0 0 18px #ffd4ff; }
+.gate-caption { display:none; }
+#loading-screen.entering .gate-caption { display:block; font-family:Cinzel,Georgia,serif; font-size:clamp(18px,4vw,32px); letter-spacing:3px; color:#ffe5fa; }
+#loading-screen.entering #intro-status { font-size:12px; letter-spacing:2px; }
+@keyframes gate-spin { to { transform:rotate(360deg); } }
+@keyframes gate-pulse { from { transform:scale(.85); opacity:.65; } to { transform:scale(1.12); opacity:1; } }
+@keyframes gate-rise { 0% { transform:translateY(0) scale(.5); opacity:0; } 25% { opacity:1; } 100% { transform:translateY(-90vh) scale(1.2); opacity:0; } }
+@keyframes gate-content { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .gate-ceremony *,#loading-screen.entering .intro-content { animation:none!important; } .gate-spark { display:none; } }
+
+/* Pearl & Petal edition — transparent cinematic loading HUD */
+#loading-screen.entering .gate-ceremony { z-index:3; background:radial-gradient(ellipse at 50% 38%,#fbd1ff12,transparent 48%),linear-gradient(0deg,#210b32a8,transparent 48%); }
+#loading-screen.entering .gate-ring { top:39%; left:50%; margin:0; translate:-50% -50%; width:min(42vw,32svh,270px); }
+#loading-screen.entering .gate-ring.inner { width:min(34vw,26svh,220px); }
+#loading-screen.entering .gate-ring.outer { width:min(50vw,39svh,330px); }
+#loading-screen.entering .gate-gem { position:absolute; top:39%; left:50%; translate:-50% -50%; font-size:clamp(35px,8svh,70px); }
+#loading-screen.entering .intro-content { align-self:end; margin-bottom:clamp(18px,6svh,65px); width:min(90vw,490px); padding:18px 22px; border:1px solid #ffe2ff80; border-radius:30px 8px 30px 8px; background:linear-gradient(135deg,#4e285bc9,#261335b8); box-shadow:0 0 35px #e9a6ff35,inset 0 0 22px #fce0ff12; }
+#loading-screen.entering .gate-caption { font-size:clamp(17px,3vw,27px); letter-spacing:1px; }
+#loading-screen.entering #intro-status { letter-spacing:1px; }
+#loading-screen.entering #intro-sound { display:none; }
+.gate-petal { position:absolute; left:var(--x); top:-35px; width:12px; height:19px; border-radius:80% 15% 80% 15%; background:linear-gradient(135deg,#fff1fa,#e7a2e9); box-shadow:0 0 10px #f9c7ff88; animation:pearl-fall 3s var(--delay) linear infinite; opacity:.8; }
+@keyframes pearl-fall { from { transform:translate(0,-20px) rotate(0); } to { transform:translate(65px,110svh) rotate(320deg); } }
+.gate-butterfly { position:absolute; top:var(--y); left:var(--x); width:45px; height:34px; filter:drop-shadow(0 0 9px #ffd1ff); animation:pearl-float 1.7s var(--delay) ease-in-out infinite alternate; }
+.gate-butterfly:before,.gate-butterfly:after { content:''; position:absolute; width:50%; height:100%; background:linear-gradient(135deg,#fff6ff,#e5a4f5 55%,#a975d9); border:1px solid #fff3ff; border-radius:80% 20% 70% 30%; transform-origin:right center; animation:pearl-wing .35s ease-in-out infinite alternate; }
+.gate-butterfly:after { left:50%; border-radius:20% 80% 30% 70%; transform-origin:left center; }
+@keyframes pearl-wing { to { transform:scaleX(.35); } }
+@keyframes pearl-float { to { transform:translate(25px,-30px) rotate(12deg); } }
+.gate-percent { display:none; color:#ffe5fa; font-size:11px; letter-spacing:3px; font-variant-numeric:tabular-nums; }
+#loading-screen.entering .gate-percent { display:block; }
+/* Soft ornamental accents throughout the existing world. */
+.glass { border-color:#f5c5ed88; box-shadow:0 12px 38px #170b2840,inset 0 1px 0 #ffe5ff40; }
+.glass:hover { border-color:#ffe5ff; box-shadow:0 12px 38px #170b2840,0 0 24px #eab0f52b; }
+.section-heading h2 { color:#ffe1f5; text-shadow:0 0 22px #edb4f655; }
+.section-heading:after { content:'✧ ─── ♡ ─── ✧'; display:block; margin:15px auto 0; color:#f4c5ed; letter-spacing:5px; font-size:12px; }
+#enter-button { border-radius:22px 6px 22px 6px; background:linear-gradient(135deg,#a45caa,#633776); box-shadow:0 0 25px #e6a2f65c,inset 0 1px 0 #ffeaff88; }
+@media(prefers-reduced-motion:reduce) { .gate-petal,.gate-butterfly { display:none; } }
+
+/* ── OPERA OF STARLIGHT · original Fontaine-inspired interface ── */
+:root{--opera-pearl:#fff1e0;--opera-pink:#efc6e6;--opera-lav:#b7a9e7;--opera-ink:#22152f;--opera-gold:#edcda5}
+body{background:#21162d}button:focus-visible,a:focus-visible{outline:2px solid #fff2ca!important;outline-offset:4px}nav{background:linear-gradient(100deg,#2a173bed,#40264de8,#261a39ed);border-bottom:1px solid #edcda58c}nav .logo{color:var(--opera-pearl);letter-spacing:3px}.nav-links a{color:#f8e9f8}.nav-links a.active{color:#ffe5b4;border-color:#ffe5b4}
+.hero-content{border:1px solid #f9d7f058;border-radius:100px 100px 28px 28px;background:radial-gradient(ellipse at 50% 35%,#3a214bad, #21132f7d 70%,transparent 100%);padding:clamp(20px,4vw,42px);box-shadow:0 16px 60px #170b2633}.hero-content h1{color:var(--opera-pearl);text-shadow:0 4px 35px #100920,0 0 22px #e4b4f15c;letter-spacing:.04em}.hero-content .eyebrow{color:#f2d6b7}.opera-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:14px auto 0}.opera-actions button{margin:0;min-height:44px;color:#fff0e1;border:1px solid #e6c69c88;background:#3f2b57dc;border-radius:22px 6px 22px 6px;font-size:12px}.opera-actions button span{color:#f6d9a9;margin-right:4px}
+#loading-screen.entering .gate-ceremony{background:radial-gradient(ellipse at 50% 38%,#ffecf214,transparent 46%),linear-gradient(0deg,#1c122dbb,transparent 42%)}.gate-ring{border-color:#fce8c6c9;box-shadow:0 0 23px #f5c4f775,inset 0 0 14px #ffedc642}.gate-ring.outer{border:1px solid #ffedc68c;outline:1px dashed #f6c3e9;outline-offset:8px}.gate-gem{color:#fff1dc;text-shadow:0 0 22px #fff0cf,0 0 45px #e8a2fb}.gate-gem svg{width:clamp(45px,10svh,90px);height:auto;filter:drop-shadow(0 0 12px #f9c9fb)}#loading-screen.entering .intro-content{background:linear-gradient(135deg,#392646de,#251a39d9);border-color:#f4d5adbd;box-shadow:0 0 45px #e9a6ff35,inset 0 0 22px #fce0ff12}#loading-screen.entering #loading-progress{background:linear-gradient(90deg,#bba2f1,#f1a9dd,#ffefd0)}.opera-gate-label{display:none;letter-spacing:4px;color:#f4d7ab;font:10px Georgia,serif;margin-bottom:10px}#loading-screen.entering .opera-gate-label{display:block}
+.section-heading h2{color:#fff0dd;letter-spacing:2px}.glass{background:linear-gradient(145deg,#432e57e8,#251b3ce8);border-color:#e7c3c980;box-shadow:0 14px 45px #10091c66,inset 0 1px 0 #ffe8d929}.glass h3{color:#f9d9b4}.glass p{color:#f6eafa}.section-heading:after{color:#eed2b0}.world-shade{background:linear-gradient(180deg,#2a183a30,transparent 45%,#21122f80),rgb(22 13 42 / calc(var(--shade)*.46))}.world-video.ready{opacity:var(--media-opacity)!important}.world-video{filter:none!important}
+#game-dialog{width:min(760px,94vw);max-height:86svh;padding:25px;background:linear-gradient(145deg,#392a50,#22182e 75%);border:1px solid #e9c9a9;border-radius:22px 5px 22px 5px;color:#fff3e5;box-shadow:0 0 0 5px #e6b6d51c,0 24px 100px #100b1bcf}#game-dialog h2{color:#ffe6bf;font-size:clamp(24px,4vw,34px);margin:15px 0 20px}#game-dialog .eyebrow{color:#e2c7b6;letter-spacing:2px}#game-dialog button{min-height:42px;background:linear-gradient(135deg,#5b426e,#362745);border:1px solid #c7a9bc;border-radius:12px 4px 12px 4px}#game-dialog button:hover{background:#735580}#game-dialog button:disabled{opacity:.55;cursor:default}#game-dialog .small{color:#e7d8ea}
+#opera-tracker{position:fixed;z-index:205;left:18px;top:88px;width:200px;border:1px solid #e9c8ad88;border-radius:4px 17px 4px 17px;background:linear-gradient(140deg,#32223eea,#271b3ac7);padding:11px;color:#fff1de;box-shadow:0 6px 25px #150f2855;backdrop-filter:blur(8px)}.opera-tracker-top{display:flex;align-items:center;justify-content:space-between;font:10px Georgia,serif;letter-spacing:2px;color:#f3d6a7}.opera-tracker-top button{padding:2px 8px;border:0;background:none;font-size:16px;line-height:1}.opera-tracker-top button:hover{background:#5c4166}#opera-location{font-size:12px;margin:8px 0;line-height:1.5}.opera-mini-progress{height:3px;background:#ffffff26;border-radius:3px;overflow:hidden}.opera-mini-progress i{display:block;background:linear-gradient(90deg,#c49be8,#ffe5c0);height:100%;width:0;transition:width .3s}#opera-xp-text{font-size:10px;display:block;color:#e9c8df;margin:5px 0 9px}#opera-track-quest{font-size:10px;width:100%;padding:7px 6px;text-align:left;display:flex;justify-content:space-between;gap:3px;background:#54376077;border-color:#e8c9ba55}body.loading #opera-tracker{display:none!important}
+.opera-profile{display:flex;gap:16px;align-items:center;padding:15px;border:1px solid #d9b8be77;border-radius:16px 5px;background:linear-gradient(135deg,#6a4b7766,#241b38);margin-bottom:16px}.opera-crest{width:65px;height:65px;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#c6a0ed77,#463051 65%);border:1px solid #f1d3af;border-radius:50%;font:34px Georgia,serif;color:#ffe6bc;box-shadow:0 0 20px #d8ace444}.opera-profile strong{display:block;color:#ffebcd;font:20px Georgia,serif;margin-bottom:5px}.opera-profile p{font-size:12px;color:#e8d8ec}.opera-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.opera-menu-grid button{margin:0;padding:12px 6px;display:grid;place-items:center;gap:7px;text-align:center;font-size:12px}.opera-menu-grid b{font:26px Georgia,serif;color:#ffe5b8}.opera-menu-grid small{font-size:10px;color:#e1cce5;line-height:1.35}.opera-caption{font-size:11px;margin:12px 0;color:#ddc8e4;line-height:1.6}.opera-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px}.opera-stat{flex:1;min-width:95px;padding:10px;border:1px solid #d4b2cc55;background:#1b132b60;border-radius:8px}.opera-stat strong{display:block;font:22px Georgia,serif;color:#f9dfb3}.opera-stat small{color:#e1cce5;font-size:10px}.opera-card{padding:12px 14px;background:#19142766;border:1px solid #d4b2cc44;border-radius:12px 4px;margin:9px 0}.opera-card h3{color:#f9dfb3;font-size:16px;margin-bottom:7px}.opera-card p{font-size:12px;color:#e8dbec;line-height:1.5}.opera-card button{margin:8px 0 0!important;font-size:12px}.opera-card .quest-progress{margin-bottom:4px}.opera-claim{width:100%;font-weight:bold;color:#ffe9c5!important}.opera-card .opera-done{color:#c7f2d9;font-size:11px}.opera-map{height:340px;position:relative;overflow:hidden;border:1px solid #e0c1aa88;border-radius:18px 5px;background:radial-gradient(ellipse at 55% 45%,#617c9788,#25304b 70%);margin:10px 0}.opera-map svg{position:absolute;inset:0;width:100%;height:100%}.opera-map button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:4px 6px!important;margin:0!important;min-height:30px!important;display:grid;justify-items:center;font-size:9px;line-height:1.2;background:#30243fe8!important;max-width:115px;white-space:normal;box-shadow:0 0 12px #cfabde44}.opera-map button b{font-size:19px;color:#f6cfe9}.opera-map button[data-seen="true"] b{color:#a7e6fa}.opera-map button[aria-current="location"]{outline:2px solid #ffe5a8;background:#53416a!important}.opera-map-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.opera-map-list button{margin:0;padding:9px;text-align:left;font-size:11px}.opera-map-list small{display:block;margin-top:4px;color:#dac7de;font-size:10px}.opera-debug{display:grid;gap:8px}.opera-debug div{padding:9px;background:#1d162b99;border-radius:8px;font-size:12px;overflow-wrap:anywhere}.opera-debug strong{color:#f5d9a9;display:block;margin-bottom:3px}.noscript-note{padding:12px;background:#311c49;color:white}.opera-hotkeys{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:#e8d9ed;margin-top:10px}.opera-hotkeys kbd{border:1px solid #c9aec0;padding:2px 5px;border-radius:4px;color:#ffe9c8}
+@media(max-width:1050px){#opera-tracker{width:170px;top:80px;left:8px;padding:8px}.hero-content{max-width:min(76vw,690px)}}@media(max-width:768px){#opera-tracker{top:62px;left:8px;width:145px;padding:7px;font-size:10px}#opera-tracker-body{display:none}#opera-tracker.expanded #opera-tracker-body{display:block}#opera-tracker-top{font-size:9px}.hero-content{max-width:92vw;padding:26px 15px;border-radius:45px 45px 16px 16px}.opera-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game-dialog{padding:17px}.opera-map{height:260px}.opera-map button{font-size:8px;max-width:76px;padding:3px!important}.opera-map button b{font-size:15px}#game-hud{gap:3px}#game-hud button{padding:7px 6px;font-size:10px}#opera-menu-hud{display:none}.opera-actions button{font-size:11px}.opera-profile{gap:10px}.opera-crest{width:52px;height:52px}}@media(max-width:360px){.opera-map{display:none}.opera-map-list{grid-template-columns:1fr}.opera-actions{gap:5px}.opera-actions button{padding:8px}}
+@media(prefers-reduced-motion:reduce){.gate-ceremony *,#loading-screen.entering .intro-content,.opera-mini-progress i{animation:none!important;transition:none!important}}
+/* Keep waypoint toast away from the clock and navigation. */
+#chapter-toast{top:auto;bottom:92px;max-width:70vw;padding:8px 14px;background:#2b1d41e6;border:1px solid #e4c8aa77;border-radius:16px 4px;font-size:clamp(12px,2vw,18px);z-index:225}
+@media(max-width:768px){.moon-clock{display:none!important}#chapter-toast{bottom:108px;max-width:75vw;font-size:11px}.hero-content h1{font-size:clamp(36px,11vw,60px);line-height:1.1;letter-spacing:.025em}.hero-content .eyebrow{letter-spacing:2px}.hero-content p{font-size:13px}.opera-actions{margin-top:10px}.opera-actions button{min-height:40px}.hero-content{margin-top:42px}.moon-dock{gap:8px}.moon-dock a{min-width:0}}
+
+
+/* Animated celestial loading portal */
+#loading-screen.entering .gate-ring { animation: celestialOrbit 1.8s linear infinite; transform-origin:center; }
+#loading-screen.entering .gate-ring.inner { animation: celestialOrbit 1.2s linear infinite reverse; }
+#loading-screen.entering .gate-ring.outer { animation: celestialOrbit 2.5s linear infinite; }
+#loading-screen.entering .gate-ring:before { left:50%; transform:translateX(-50%); color:#fff4dc; }
+#loading-screen.entering .gate-ring:after { content:''; position:absolute; inset:-4px; border:3px solid transparent; border-top-color:#fff2ce; border-right-color:#efb4ff; border-radius:50%; filter:drop-shadow(0 0 7px #f9c5ff); }
+#loading-screen.entering .gate-ring.inner:after { border-top-color:#c5eaff; border-right-color:transparent; border-bottom-color:#f8caff; }
+#loading-screen.entering .gate-ring.outer:after { border-width:2px; border-right-color:transparent; border-bottom-color:#ffe7b8; }
+#loading-screen.entering .gate-gem { animation: celestialGem 1.15s ease-in-out infinite alternate; }
+@keyframes celestialOrbit { from {transform:rotate(0deg)} to {transform:rotate(360deg)} }
+@keyframes celestialGem { from {transform:scale(.86) rotate(-8deg); filter:drop-shadow(0 0 5px #f8caff)} to {transform:scale(1.12) rotate(8deg); filter:drop-shadow(0 0 20px #ffe8bd)} }
+@media(prefers-reduced-motion:no-preference) {
+ #loading-screen.entering .gate-ring.outer { animation:celestialOrbit 2.5s linear infinite; }
+}
+
+/* Reliable world layer and visible celestial motion */
+#world-bg { z-index:0; background:#281b39 url('assets/background/fontaine.jpg') center / cover no-repeat; }
+body > section, body > footer, body > main { position:relative; z-index:1; }
+body > footer { background:linear-gradient(0deg,#21152f88,transparent); }
+#world-bg .world-scene.active { opacity:1; }
+#world-bg .world-video.ready { opacity:var(--media-opacity,1)!important; }
+#world-bg .world-mist { opacity:.35; }
+#loading-screen.entering .gate-ring { animation-duration:1.25s; }
+#loading-screen.entering .gate-ring.inner { animation-duration:.85s; }
+#loading-screen.entering .gate-ring.outer { animation-duration:1.9s; }
+#loading-screen.entering .gate-ring:before { font-size:28px; text-shadow:0 0 8px white,0 0 18px #f3aaff; }
+#loading-screen.entering .gate-ring:after { border-top-width:4px; border-right-width:4px; }
+/* Explicit motion preference can override the OS default, just as other game effects do. */
+body.motion-on #loading-screen.entering .gate-ring { animation:celestialOrbit 1.25s linear infinite!important; }
+body.motion-on #loading-screen.entering .gate-ring.inner { animation:celestialOrbit .85s linear infinite reverse!important; }
+body.motion-on #loading-screen.entering .gate-ring.outer { animation:celestialOrbit 1.9s linear infinite!important; }
+body.motion-on #loading-screen.entering .gate-gem { animation:celestialGem .8s ease-in-out infinite alternate!important; }
+
+/* Dedicated portal motion: independent of world motion and operating-system defaults.
+   Visitors may switch it off at any time before entering. */
+#loading-screen.entering.portal-animate .gate-ring {
+  animation: portalRotation 1.25s linear infinite !important;
+  animation-play-state: running !important;
+  transform-origin: 50% 50%;
+}
+#loading-screen.entering.portal-animate .gate-ring.outer { animation: portalRotation 1.85s linear infinite !important; }
+#loading-screen.entering.portal-animate .gate-ring.inner { animation: portalRotation .95s linear infinite reverse !important; }
+#loading-screen.entering.portal-animate .gate-gem { animation: portalCrystal .85s ease-in-out infinite alternate !important; }
+#loading-screen.entering.portal-animate .gate-ring:before { color:#fff7db; text-shadow:0 0 5px #fff,0 0 13px #f4a0ff; }
+#loading-screen.entering.portal-animate .gate-ring:after { border-top-width:5px; border-right-width:5px; }
+#loading-screen.entering.portal-static .gate-ceremony *, #loading-screen.entering.portal-static .gate-ring { animation:none !important; }
+@keyframes portalRotation { 0% {transform:rotate(0deg)} 100% {transform:rotate(360deg)} }
+@keyframes portalCrystal { from {transform:scale(.88) rotate(-12deg)} to {transform:scale(1.12) rotate(12deg)} }
+#portal-motion { font-size:11px; padding:9px 12px; margin:8px 3px; }
+#loading-screen.entering #portal-motion { display:none; }
+/* Contact and footer use the selected world scene, with a readable footer panel. */
+#world-bg {position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+#world-bg .world-scene {position:absolute;inset:0;}
+#world-bg .world-video {opacity:0;}
+#world-bg .world-video.ready {opacity:var(--media-opacity,1)!important;}
+#world-bg .world-image[hidden] {display:none!important;}
+body>footer {background:linear-gradient(0deg,#20112ec9,#24173080);color:#fff1e9;text-shadow:0 2px 5px #12091e;}
+#regional-video-warning {position:fixed;bottom:76px;left:18px;z-index:221;max-width:min(360px,85vw);padding:10px 13px;background:#271a3af2;border:1px solid #eac8e4aa;border-radius:12px;color:#fff0e5;font-size:11px;overflow-wrap:anywhere;}
+#regional-video-warning[hidden],body.loading #regional-video-warning {display:none!important;}
+#regional-video-warning button {font-size:11px;padding:6px 9px;margin-top:5px;}
+
+</style></head>
+<body class="loading"><noscript><style>#loading-screen{display:none!important}body.loading{overflow:auto!important}.reveal{opacity:1!important;transform:none!important}</style><p class="noscript-note">JavaScript is disabled. You can still read the portfolio; game interactions and audio need JavaScript.</p></noscript><div aria-hidden="true" id="world-bg"></div><aside id="regional-video-warning" hidden><span id="regional-video-message" role="status"></span><br><button type="button" id="regional-video-retry">Retry background</button></aside><div id="scroll-progress"></div><div aria-hidden="true" id="teleport-flash"></div>
+<!-- =====================================
+     VIDEO LOADING SCREEN
+====================================== -->
+<div aria-label="Fontaine opening cinematic. Enter Fontaine or press Escape to continue." id="loading-screen" role="dialog" aria-modal="true" tabindex="-1">
+<video id="intro-video" src="assets/intro/intro.mp4" autoplay loop muted playsinline preload="auto" aria-label="Fontaine opening video"></video>
+<div class="intro-overlay" aria-hidden="true"></div>
+<div class="gate-ceremony" aria-hidden="true"><i class="gate-petal" style="--x:9%;--delay:-0.00s"></i><i class="gate-petal" style="--x:46%;--delay:-0.23s"></i><i class="gate-petal" style="--x:83%;--delay:-0.46s"></i><i class="gate-petal" style="--x:20%;--delay:-0.69s"></i><i class="gate-petal" style="--x:57%;--delay:-0.92s"></i><i class="gate-petal" style="--x:94%;--delay:-1.15s"></i><i class="gate-petal" style="--x:31%;--delay:-1.38s"></i><i class="gate-petal" style="--x:68%;--delay:-1.61s"></i><i class="gate-petal" style="--x:5%;--delay:-1.84s"></i><i class="gate-petal" style="--x:42%;--delay:-2.07s"></i><i class="gate-petal" style="--x:79%;--delay:-2.30s"></i><i class="gate-petal" style="--x:16%;--delay:-2.53s"></i><i class="gate-petal" style="--x:53%;--delay:-2.76s"></i><i class="gate-petal" style="--x:90%;--delay:-2.99s"></i><i class="gate-petal" style="--x:27%;--delay:-3.22s"></i><i class="gate-petal" style="--x:64%;--delay:-3.45s"></i><i class="gate-butterfly" style="--x:15%;--y:25%;--delay:-0.0s"></i><i class="gate-butterfly" style="--x:76%;--y:22%;--delay:-0.4s"></i><i class="gate-butterfly" style="--x:22%;--y:54%;--delay:-0.8s"></i><i class="gate-butterfly" style="--x:83%;--y:49%;--delay:-1.2000000000000002s"></i><div class="gate-ring outer"></div><div class="gate-ring"></div><div class="gate-ring inner"></div><div class="gate-gem">✧</div><span class="gate-spark" style="--x:7%;--size:9px;--delay:0.00s">✧</span><span class="gate-spark" style="--x:44%;--size:14px;--delay:-0.17s">✧</span><span class="gate-spark" style="--x:81%;--size:19px;--delay:-0.34s">✧</span><span class="gate-spark" style="--x:18%;--size:24px;--delay:-0.51s">✧</span><span class="gate-spark" style="--x:55%;--size:9px;--delay:-0.68s">✧</span><span class="gate-spark" style="--x:92%;--size:14px;--delay:-0.85s">✧</span><span class="gate-spark" style="--x:29%;--size:19px;--delay:-1.02s">✧</span><span class="gate-spark" style="--x:66%;--size:24px;--delay:-1.19s">✧</span><span class="gate-spark" style="--x:3%;--size:9px;--delay:-1.36s">✧</span><span class="gate-spark" style="--x:40%;--size:14px;--delay:-1.53s">✧</span><span class="gate-spark" style="--x:77%;--size:19px;--delay:-1.70s">✧</span><span class="gate-spark" style="--x:14%;--size:24px;--delay:-1.87s">✧</span><span class="gate-spark" style="--x:51%;--size:9px;--delay:-2.04s">✧</span><span class="gate-spark" style="--x:88%;--size:14px;--delay:-2.21s">✧</span><span class="gate-spark" style="--x:25%;--size:19px;--delay:-2.38s">✧</span><span class="gate-spark" style="--x:62%;--size:24px;--delay:-2.55s">✧</span><span class="gate-spark" style="--x:99%;--size:9px;--delay:-2.72s">✧</span><span class="gate-spark" style="--x:36%;--size:14px;--delay:-2.89s">✧</span><span class="gate-spark" style="--x:73%;--size:19px;--delay:-3.06s">✧</span><span class="gate-spark" style="--x:10%;--size:24px;--delay:-3.23s">✧</span><span class="gate-spark" style="--x:47%;--size:9px;--delay:-3.40s">✧</span><span class="gate-spark" style="--x:84%;--size:14px;--delay:-3.57s">✧</span></div>
+<div class="intro-content"><p class="gate-caption">A new adventure awaits</p><span class="gate-percent" id="gate-percent" aria-hidden="true">0%</span>
+  <div class="hydro-symbol" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M50 5 C40 25 17 42 17 62 A33 33 0 0 0 83 62 C83 42 60 25 50 5Z"/><path d="M28 65 Q40 50 50 65 T72 65"/><circle cx="50" cy="52" r="12"/><path d="M50 32 V72 M30 52 H70"/></svg></div>
+  <p class="eyebrow">Welcome to the Nation of Hydro</p>
+  <h1>Fontaine</h1>
+  <p>Every journey has its beginning.</p>
+  <div class="loading-bar" aria-hidden="true"><div id="loading-progress"></div></div>
+  <button id="enter-button" type="button">Enter Fontaine ✧</button>
+  <button id="intro-sound" type="button" aria-pressed="false" style="margin-left:8px">♫ Enable Sound</button>
+  <button id="portal-motion" type="button" aria-pressed="true">✧ Portal animation: On</button>
+<p id="intro-status" role="status">Preparing your adventure…</p>
+</div>
+</div>
+<!-- =====================================
+     NAVIGATION
+====================================== -->
+<nav>
+<a class="logo" href="#home">
+        ✧ SARAH DRIZ
+    </a>
+<button aria-label="Open navigation" id="menu-button">
+        ☰
+    </button>
+<ul class="nav-links" id="nav-links">
+<li><a href="#home">Home</a></li>
+<li><a href="#about">About Me</a></li>
+<li><a href="#skills">Talents</a></li><li><a href="#projects">Workshop</a></li><li><a href="#underwater">Dive</a></li>
+<li><a href="#facts">Fun Facts</a></li>
+<li><a href="#gallery">Gallery</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+<!-- =====================================
+     HOME
+====================================== -->
+<section class="hero" id="home"><div class="moon-dial" aria-hidden="true"></div><div class="moon-clock"><small id="moon-date"></small><time id="moon-time"></time></div><div class="moon-bloom" aria-hidden="true"><i style="--x:0%;--y:0px;--s:35px;--d:-0s"></i><i style="--x:37%;--y:17px;--s:58px;--d:-1s"></i><i style="--x:74%;--y:34px;--s:81px;--d:-2s"></i><i style="--x:11%;--y:51px;--s:104px;--d:-3s"></i><i style="--x:48%;--y:68px;--s:52px;--d:-4s"></i><i style="--x:85%;--y:5px;--s:75px;--d:-0s"></i><i style="--x:22%;--y:22px;--s:98px;--d:-1s"></i><i style="--x:59%;--y:39px;--s:46px;--d:-2s"></i><i style="--x:96%;--y:56px;--s:69px;--d:-3s"></i><i style="--x:33%;--y:73px;--s:92px;--d:-4s"></i><i style="--x:70%;--y:10px;--s:40px;--d:-0s"></i><i style="--x:7%;--y:27px;--s:63px;--d:-1s"></i><i style="--x:44%;--y:44px;--s:86px;--d:-2s"></i><i style="--x:81%;--y:61px;--s:109px;--d:-3s"></i><i style="--x:18%;--y:78px;--s:57px;--d:-4s"></i><i style="--x:55%;--y:15px;--s:80px;--d:-0s"></i><i style="--x:92%;--y:32px;--s:103px;--d:-1s"></i><i style="--x:29%;--y:49px;--s:51px;--d:-2s"></i><i style="--x:66%;--y:66px;--s:74px;--d:-3s"></i><i style="--x:3%;--y:3px;--s:97px;--d:-4s"></i><i style="--x:40%;--y:20px;--s:45px;--d:-0s"></i><i style="--x:77%;--y:37px;--s:68px;--d:-1s"></i><i style="--x:14%;--y:54px;--s:91px;--d:-2s"></i><i style="--x:51%;--y:71px;--s:39px;--d:-3s"></i></div>
+
+
+
+
+<div class="layer character furina" data-depth=".12">
+<img alt="Furina" src="assets/characters/furina.webp"/>
+</div>
+<div class="layer character neuvillette" data-depth=".08">
+<img alt="Neuvillette" src="assets/characters/neuvillette.webp"/>
+</div>
+
+<div class="hero-content">
+<p class="eyebrow">
+            ✦ The Adventurer's Journal ✦
+        </p>
+<h1>Sarah Driz</h1>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+<p>
+            Third-Year Computer Engineering Student
+        </p>
+<p>
+            Notre Dame of Marbel University
+        </p>
+<button data-jump="about">
+            Begin Your Journey ↓
+        </button>
+<div class="moon-dock" aria-label="Quick travel"><a href="#about"><b aria-hidden="true">✧</b>Profile</a><a href="#skills"><b aria-hidden="true">◇</b>Talents</a><a href="#projects"><b aria-hidden="true">⚙</b>Workshop</a><a href="#underwater"><b aria-hidden="true">≈</b>Dive</a><a href="#gallery"><b aria-hidden="true">✦</b>Memories</a></div><div class="hero-rank">✦ ADVENTURE JOURNAL · HYDRO ✦</div><div class="opera-actions"><button id="opera-open" type="button"><span aria-hidden="true">✧</span> Traveler’s Menu</button><button id="opera-quest" type="button"><span aria-hidden="true">◇</span> Commissions</button></div></div>
+<div class="scroll-indicator">◇</div>
+</section>
+<!-- =====================================
+     ABOUT ME
+====================================== -->
+<section id="about">
+<div class="section-heading reveal">
+<p class="eyebrow">
+            Chapter I · Character Profile
+        </p>
+<h2>About the Adventurer</h2>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+</div>
+<div class="about-grid">
+<div class="glass portrait reveal">
+<img alt="Sarah Driz portrait" src="assets/images/photo2.jpg"/>
+<h3>Sarah Driz</h3>
+<p style="color:#e3cda0">
+                ★ ★ ★ ★ ★
+            </p>
+<p>Vision: Hydro</p>
+</div>
+<div class="glass reveal">
+<h2>Hello, Traveler!</h2>
+<br/>
+<p>
+                Welcome to my little corner of Fontaine.
+                I'm Sarah Driz, a third-year Computer
+                Engineering student at Notre Dame
+                of Marbel University.
+                This portfolio is a collection of
+                my academic journey, creativity,
+                and exploration of technology.
+            </p>
+<div class="profile-details">
+<p><strong>Name:</strong> Sarah Driz</p>
+<p>
+<strong>Course:</strong>
+                    Computer Engineering
+                </p>
+<p>
+<strong>Year:</strong>
+                    Third Year
+                </p>
+<p>
+<strong>University:</strong>
+                    Notre Dame of Marbel University
+                </p>
+<p>
+<strong>Birthday:</strong>
+                    February 23, 2006  
+                </p>
+<p>
+<strong>Age:</strong>
+                    20 
+                </p>
+<p>
+<strong>Location:</strong>
+                    Rang-Ay, Banga 
+                </p>
+<p>
+<strong>Hobbies:</strong>
+                    Drawing, Valo
+                </p>
+</div>
+</div>
+</div>
+</section>
+<!-- =====================================
+     SKILLS
+====================================== -->
+<section id="skills">
+<div class="section-heading reveal">
+<p class="eyebrow">
+            Chapter II · Talent Menu
+        </p>
+<h2>Skills &amp; Talents</h2>
+<p>
+            Suggested skill categories —
+            customize with your experience.
+        </p>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+</div>
+<div class="card-grid">
+<article class="glass skill-card reveal">
+<div class="skill-icon">⌘</div>
+<h3>Programming</h3>
+<p>
+                Coding and computational problem-solving.
+            </p>
+<button data-description="Programming languages and coding experience: { Insert here }" data-talent="Programming">
+
+                View Talent
+
+            </button>
+</article>
+<article class="glass skill-card reveal">
+<div class="skill-icon">ϟ</div>
+<h3>Electronics</h3>
+<p>
+                Circuits and electronic systems.
+            </p>
+<button data-description="Circuit design and laboratory experience: { Insert here }" data-talent="Electronics">
+
+                View Talent
+
+            </button>
+</article>
+<article class="glass skill-card reveal">
+<div class="skill-icon">⚙</div>
+<h3>Hardware</h3>
+<p>
+                Computer components and engineering systems.
+            </p>
+<button data-description="Hardware skills and experience: { Insert here }" data-talent="Hardware">
+
+                View Talent
+
+            </button>
+</article>
+<article class="glass skill-card reveal">
+<div class="skill-icon">◇</div>
+<h3>Web Development</h3>
+<p>
+                Creative and interactive digital experiences.
+            </p>
+<button data-description="HTML, CSS, JavaScript and other experience: { Insert here }" data-talent="Web Development">
+
+                View Talent
+
+            </button>
+</article>
+<article class="glass skill-card reveal">
+<div class="skill-icon">✧</div>
+<h3>Problem Solving</h3>
+<p>
+                Exploring solutions to engineering challenges.
+            </p>
+<button data-description="Examples and accomplishments: { Insert here }" data-talent="Problem Solving">
+
+                View Talent
+
+            </button>
+</article>
+<article class="glass skill-card reveal">
+<div class="skill-icon">♧</div>
+<h3>Teamwork</h3>
+<p>
+                Collaboration and shared learning.
+            </p>
+<button data-description="Group projects and activities: { Insert here }" data-talent="Teamwork">
+
+                View Talent
+
+            </button>
+</article>
+</div>
+<button aria-label="Talk to Clockwork Meka" class="meka creature" id="meka"><img alt="Clockwork Meka" src="assets/monsters/meka.webp"/><span class="creature-fallback">⚙</span></button>
+
+</section><section id="projects"><div class="section-heading reveal"><p class="eyebrow">Chapter III · Clockwork Workshop</p><h2>Engineering Projects</h2><div class="ornament">──── ✧ ────</div></div><div class="card-grid"><article class="glass reveal project"><div class="project-art">⚙</div><h3>Project 01</h3><p>{ Insert here }</p><button data-description="Description: { Insert here } | Technologies: { Insert here }" data-talent="Project 01">Inspect project</button></article><article class="glass reveal project"><div class="project-art">⚙</div><h3>Project 02</h3><p>{ Insert here }</p><button data-description="Description: { Insert here } | Technologies: { Insert here }" data-talent="Project 02">Inspect project</button></article><article class="glass reveal project"><div class="project-art">⚙</div><h3>Project 03</h3><p>{ Insert here }</p><button data-description="Description: { Insert here } | Technologies: { Insert here }" data-talent="Project 03">Inspect project</button></article></div></section>
+<!-- =====================================
+     UNDERWATER PARALLAX
+====================================== -->
+<section class="underwater" id="underwater">
+
+<div class="light-rays"></div>
+<button aria-label="Greet the otter" class="swimming-otter creature" id="otter"><img alt="Fontaine Otter" src="assets/monsters/otter.webp"/><span class="creature-fallback">🦦</span></button>
+<h2>Explore Beneath the Surface</h2>
+</section>
+<!-- =====================================
+     FUN FACTS
+====================================== -->
+<section id="facts">
+<div class="section-heading reveal">
+<p class="eyebrow">
+            Chapter III · Adventure Archive
+        </p>
+<h2>Fun Facts</h2>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+</div>
+<div class="fact-list reveal">
+<details>
+<summary>My favorite Genshin character</summary>
+<p>Furina,
+    Neuvillette,
+    Columbina
+</p>
+</details>
+<details>
+<summary>My favorite food</summary>
+<p>{ Insert here }</p>
+</details>
+<details>
+<summary>My hobbies and interests</summary>
+<p>{ Insert here }</p>
+</details>
+<details>
+<summary>Why I chose Computer Engineering</summary>
+<p>{ Insert here }</p>
+</details>
+<details>
+<summary>My dream career</summary>
+<p>{ Insert here }</p>
+</details>
+<details>
+<summary>A little secret about me</summary>
+<p>{ Insert here }</p>
+</details>
+</div>
+<div class="treasure reveal">
+<span class="chest celestial-chest"><img id="celestial-chest-art" src="assets/items/chest.png" alt="Precious treasure chest"><span class="chest-halo" aria-hidden="true"></span></span>
+<button id="treasure-button">
+            Open Precious Chest
+        </button>
+</div>
+</section>
+<!-- =====================================
+     GALLERY
+====================================== -->
+<section id="gallery">
+<div class="section-heading reveal">
+<p class="eyebrow">
+            Chapter IV · Memories of Fontaine
+        </p>
+<h2>The Fontaine Gallery</h2>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+</div>
+<div class="gallery-grid">
+<div class="gallery-item reveal">
+<img alt="Furina" loading="lazy" src="assets/characters/furina2.webp"/>
+<p>Furina · The Star of Fontaine</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Neuvillette" loading="lazy" src="assets/images/neuvi1.jpg"/>
+<p>Neuvillette · Iudex of Fontaine</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Fontaine Landscape" loading="lazy" src="assets/background/fontaine.jpg"/>
+<p>The Nation of Justice</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Animated Furina" loading="lazy" src="assets/gifs/furina.gif"/>
+<p>Furina's Performance</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Hydro Animation" loading="lazy" src="assets/gifs/hydro.gif"/>
+<p>Hydro · Reflections of Fontaine</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Furina Dancing" loading="lazy" src="assets/gifs/furifuri.gif"/>
+<p>Memories of Fontaine · Furina</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Fontaine Artwork" loading="lazy" src="assets/images/pakya.jpg"/>
+<p>lah?</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Genshin Artwork" loading="lazy" src="assets/images/photo2.jpg"/>
+<p>Fontaine Collection II</p>
+</div>
+<div class="gallery-item reveal">
+<img alt="Fontaine Artwork" loading="lazy" src="assets/images/photo3.jpg"/>
+<p>Fontaine Collection III</p>
+</div>
+</div>
+</section>
+<!-- =====================================
+     CONTACT
+====================================== -->
+<section id="contact">
+<div class="section-heading reveal">
+<p class="eyebrow">
+            Chapter V · The Steambird
+        </p>
+<h2>Let's Connect</h2>
+<div class="ornament">
+            ──── ✧ ────
+        </div>
+<p>
+            Every great adventure begins
+            with a conversation.
+        </p>
+</div>
+<div class="contact-grid">
+<div class="glass contact-card reveal">
+<div class="contact-icon">✉</div>
+<h3>Email</h3>
+<p>{ Insert here }</p>
+</div>
+<div class="glass contact-card reveal">
+<div class="contact-icon">☎</div>
+<h3>Phone Number</h3>
+<p>{ Insert here }</p>
+</div>
+<div class="glass contact-card reveal">
+<div class="contact-icon">f</div>
+<h3>Facebook</h3>
+<p>{ Insert here }</p>
+</div>
+<div class="glass contact-card reveal">
+<div class="contact-icon">◎</div>
+<h3>Instagram</h3>
+<p>{ Insert here }</p>
+</div>
+<div class="glass contact-card reveal">
+<div class="contact-icon">⌘</div>
+<h3>GitHub</h3>
+<p>{ Insert here }</p>
+</div>
+<div class="glass contact-card reveal">
+<div class="contact-icon">◇</div>
+<h3>Discord</h3>
+<p>{ Insert here }</p>
+</div>
+</div>
+</section>
+<!-- =====================================
+     INTERACTIVE CREATURES
+====================================== -->
+<div id="crystal-world"></div>
+<button aria-label="Open crystal inventory" id="crystal-inventory">
+<span class="core-icon">✦</span>
+<span>Crystal Cores</span>
+<strong id="core-count">0</strong>
+</button>
+<button aria-label="Interact with Hydro Slime" id="slime">
+<img alt="Hydro Slime" src="assets/monsters/slime.webp"/>
+<span class="slime-fallback">• ᴗ •</span>
+<span aria-hidden="true" class="pat-hand">✋</span><span id="slime-label">Headpat me!</span></button>
+<div id="particles"></div>
+<!-- =====================================
+     MUSIC PLAYER
+====================================== -->
+<div class="music-player" aria-label="Fontaine Radio">
+<button aria-label="Play or pause music" id="music-toggle">
+        ▶
+    </button>
+<div>
+<small>FONTAINE RADIO</small>
+<span id="music-status" style="font-size:11px">
+            Fontaine OST
+        </span>
+</div>
+<input aria-label="Music volume" id="volume" max="1" min="0" step=".05" type="range" value=".35"/>
+<button aria-label="Mute music" id="music-mute">♪</button><button aria-label="Open Fontaine Radio playlist" id="radio-open" title="Playlist">♫</button></div>
+<audio id="background-music" src="assets/music/fontaine.mp3" loop preload="auto">
+
+</audio>
+<!-- =====================================
+     NOTIFICATIONS
+====================================== -->
+<div id="notification" role="status">
+<h3 id="notification-title">
+        ✦ Achievement Unlocked
+    </h3>
+<p id="notification-text"></p>
+</div>
+<!-- =====================================
+     DIALOGS
+====================================== -->
+<dialog id="radio-dialog" aria-label="Fontaine Radio"><div class="dialog-top"><p class="eyebrow">The Court of Fontaine · Sound archive</p><button id="radio-close" aria-label="Close radio">×</button></div><h2>Fontaine Radio</h2><div class="radio-now" id="radio-now"><div class="radio-disc" aria-hidden="true">♫</div><div><p id="radio-current"></p><p class="small" id="radio-playing-state"></p></div></div><div class="radio-actions"><button id="radio-prev" aria-label="Previous track">◀◀</button><button id="radio-play">Play / Pause</button><button id="radio-next" aria-label="Next track">▶▶</button><button id="radio-repeat">Repeat track</button></div><label class="quest-row">Volume <input id="radio-volume" type="range" min="0" max="1" step=".05" aria-label="Radio volume"></label><p class="radio-status" id="radio-message" role="status"></p><div id="radio-tracks"></div><p class="small">Add your own MP3 files to assets/music/ or choose files below. Missing tracks can be skipped with Next. Uploads stay in this browser when local storage is available.</p></dialog>
+<dialog id="talent-dialog" aria-labelledby="talent-title">
+<h2 id="talent-title"></h2>
+<p id="talent-description"></p>
+<button data-close-dialog>
+        Close
+    </button>
+</dialog>
+<dialog id="lightbox" aria-label="Gallery preview">
+<img alt="Gallery preview" id="lightbox-image"/>
+<br/>
+<button data-close-dialog>
+        Close
+    </button>
+</dialog>
+<!-- =====================================
+     FOOTER
+====================================== -->
+<footer>
+<h3>✧ Sarah Driz ✧</h3>
+<p>A Journey Through Fontaine</p>
+<button id="replay-intro">
+        Replay Opening
+    </button>
+<button data-jump="home">
+        Teleport Home ↑
+    </button>
+<button id="reset-cores">
+        Reset Crystal Collection
+    </button>
+<p>
+        Computer Engineering ·
+        Notre Dame of Marbel University
+    </p>
+<p>
+        Unofficial Genshin Impact-inspired
+        student portfolio.
+    </p>
+<p>
+        Genshin Impact characters and game assets
+        belong to their respective owners.
+    </p>
+<button id="footer-settings">Customize Fontaine</button><button id="footer-journal">Adventure Journal</button></footer>
+
+<aside id="opera-tracker" aria-label="Current adventure" hidden><div class="opera-tracker-top"><span>✦ FONTAINE</span><button id="opera-collapse" type="button" aria-label="Hide or show quest tracker" aria-expanded="true">−</button></div><div id="opera-tracker-body"><p id="opera-location">Court of Fontaine</p><div class="opera-mini-progress"><i id="opera-xp-fill"></i></div><small id="opera-xp-text"></small><button id="opera-track-quest" type="button">◇ Daily commissions <span id="opera-daily-count">0/3</span></button></div></aside><div id="game-hud"><button id="opera-menu-hud" type="button" aria-label="Traveler menu" title="Traveler menu (T)">✧</button><button aria-label="Adventure journal" id="journal-button" title="Adventure journal">✧ <span id="rank-label">Rank 1</span></button><button aria-label="Teleport map" id="map-button">◇ Map</button><button aria-label="Customize Fontaine" id="settings-button">⚙</button></div><div aria-live="polite" id="chapter-toast"></div>
+<dialog id="game-dialog" aria-labelledby="game-title"><div class="dialog-top"><p class="eyebrow">Fontaine · Adventurer's interface</p><button aria-label="Close dialog" id="dialog-close">×</button></div><h2 id="game-title"></h2><div id="game-content"></div></dialog>
+<input hidden="" id="media-picker" type="file"/><template id="settings-template"><div class="settings"><label>Region <select id="region"></select></label><div class="setting-actions"><button id="upload-image">Choose picture / GIF</button><button id="upload-video">Choose MP4 / WebM</button><button id="remove-video">Use picture only</button><button id="reset-region">Restore region</button><button id="upload-intro">Change opening video</button><button id="upload-home">Change home video</button><button id="upload-music">Change soundtrack</button><button id="upload-crystalfly">Choose butterfly image</button><button id="reset-crystalfly">Restore butterfly artwork</button><button id="reset-music">Restore soundtrack</button></div><label>Background darkness <input id="darkness" max=".9" min="0" step=".05" type="range"/></label><label>Music volume <input id="settings-volume" max="1" min="0" step=".05" type="range"/></label><label>Background opacity <input id="bg-opacity" max="1" min=".2" step=".05" type="range"/></label><label>Butterflies <select id="fly-count"><option value="4">4 · Lightweight</option><option value="6">6 · Balanced</option><option value="10">10 · Magical</option><option value="15">15 · Enchanted</option><option value="20">20 · Hydro Wonderland</option></select></label><label><input id="world-video-setting" type="checkbox"/> Background videos</label><label><input id="motion" type="checkbox"/> Animations</label><label><input id="parallax" type="checkbox"/> Parallax</label><label><input id="butterflies" type="checkbox"/> Crystalflies</label><label><input id="encounters" type="checkbox"/> Random creature encounters</label><label><input id="bubbles" type="checkbox"/> Bubbles</label><label><input id="sparkles" type="checkbox"/> Sparkles / trails</label><button id="reset-settings">Restore all settings &amp; media</button><p class="small" id="storage-status">Uploads are saved in this browser when IndexedDB is available. For sharing, use the assets folder.</p></div></template>
+<!-- EDIT MEDIA PATHS HERE. These are data, not JavaScript; changing them does not change CSP hashes. -->
+<template id="fontaine-media-config">
+{
+  "intro": "assets/intro/intro.mp4",
+  "music": "assets/music/fontaine.mp3",
+  "backgrounds": {
+    "home": "assets/background/home.mp4",
+    "about": "assets/background/2.mp4",
+    "skills": "assets/background/3.mp4",
+    "projects": "assets/background/4.mp4",
+    "underwater": "assets/background/5.mp4",
+    "facts": "assets/background/6.mp4",
+    "gallery": "assets/background/7.mp4",
+    "contact": "assets/background/8.mp4"
+  },
+  "chestClosed": "assets/items/chest2.png",
+  "chestOpen": "assets/items/chest1.png"
+}
+</template>
+<script>
+(() => {
+  const screen = document.getElementById('loading-screen');
+  const button = document.getElementById('enter-button');
+  const status = document.getElementById('intro-status');
+  function recover() {
+    if (!document.body.classList.contains('loading') || (status.textContent !== 'Preparing your adventure…' && !button.disabled)) return;
+    document.getElementById('intro-video').pause();
+    screen.classList.add('finished');
+    screen.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('loading');
+    document.querySelectorAll('section, nav, footer').forEach(el => el.inert = false);
+    document.querySelectorAll('.reveal').forEach(el => { el.classList.remove('pending'); el.classList.add('visible'); });
+  }
+  button.addEventListener('click', () => { setTimeout(recover, 3500); });
+  // A blocked or broken main script must never trap visitors.
+  setTimeout(recover, 12000);
+  
+})();
+</script>
+<script>
+'use strict';
+/* ===== SCRIPT DEFAULTS (edit the fontaine-media-config template above instead) =====
+   Images: PNG/JPG/JPEG/WebP/GIF. Videos: MP4/WebM. Keep empty video paths for still images.
+   Default home attempts home.mp4 first, then the intro video. Set video to '' for image-only.
+*/
+const CONFIG = {
+    // CHEST ARTWORK — transparent PNG files
+    chest: { closed: "assets/items/chest2.png", open: "assets/items/chest1.png" },
+    introVideo: 'assets/intro/intro.mp4', music: 'assets/music/fontaine.mp3',
+    // Add your own audio files at these paths. Titles are custom playlist labels, not official track names.
+    playlist: [{ title: 'Fontaine · Main Theme', path: 'assets/music/fontaine.mp3' },
+        { title: 'Court of Fontaine', path: 'assets/music/court.mp3' },
+        { title: 'Underwater Reverie', path: 'assets/music/underwater.mp3' },
+        { title: 'Furina · The Grand Stage', path: 'assets/music/furina.mp3' },
+        { title: 'Neuvillette · Hydro Nocturne', path: 'assets/music/neuvillette.mp3' }],
+    gifs: [{ title: 'Neuvillette · Hydro Elegance', path: 'assets/gifs/Dragon1.gif' }, { title: 'RAAAAAAAAH!', path: 'assets/gifs/RAHH.gif' }, { title: 'Fontaine Underwater', path: 'assets/gifs/WATER.jpg' }, { title: 'Relapse well', path: 'assets/images/fru1.jpg' }],
+    // PARALLAX BACKGROUNDS — change image/video paths here.
+    // Set video to an empty string to display only the image.
+    backgrounds: {
+        home: { image: 'assets/background/fontaine.jpg', video: 'assets/background/home.mp4', fallbackVideo: 'assets/intro/intro.mp4' },
+        about: { image: 'assets/background/about.png', video: 'assets/background/2.mp4' },
+        skills: { image: 'assets/background/skills.png', video: 'assets/background/3.mp4' },
+        projects: { image: 'assets/background/projects.png', video: 'assets/background/4.mp4' },
+        underwater: { image: 'assets/background/underwater.jpg', video: 'assets/background/5.mp4' },
+        facts: { image: 'assets/background/facts.png', video: 'assets/background/6.mp4' },
+        gallery: { image: 'assets/background/gallery.png', video: 'assets/background/7.mp4' },
+        contact: { image: 'assets/background/contact.png', video: 'assets/background/8.mp4' }
+    },
+    creatures: { crystalfly: 'assets/monsters/butterflycrystal.jpg', crystalflyAlternates: ['assets/monsters/butterflycrystal.jpeg', 'assets/monsters/butterflycrystal.png', 'assets/monsters/butterflycrystal.webp', 'assets/monsters/crystalfly.png', 'assets/monsters/crystalfly.jpg', 'assets/monsters/crystalfly.jpeg', 'assets/monsters/crystalfly.webp'], slime: 'assets/monsters/slime.webp', otter: 'assets/monsters/otter.webp', meka: 'assets/monsters/meka.webp' },
+    // Random encounters: durations are in seconds. Only one guest appears at a time.
+    encounters: { first: [3, 7], gap: [7, 18], stay: [10, 16] },
+    maxFallbackIntroSeconds: 20, slimePatsToFlatten: 5
+};
+// Editable asset config: only local relative files, never URLs or traversal.
+function localAsset(value, types) {
+    return typeof value === 'string' && /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_ -]+\.[A-Za-z0-9]+$/.test(value) && types.includes(value.split('.').pop().toLowerCase());
+}
+try {
+    const custom = JSON.parse(document.getElementById('fontaine-media-config').content.textContent);
+    if (localAsset(custom.intro,['mp4','webm'])) CONFIG.introVideo = custom.intro;
+    if (localAsset(custom.music,['mp3','ogg','wav','m4a'])) CONFIG.playlist[0].path = CONFIG.music = custom.music;
+    for (const k of Object.keys(CONFIG.backgrounds)) {
+        const path = custom.backgrounds?.[k];
+        if (path === '' || localAsset(path,['mp4','webm'])) CONFIG.backgrounds[k].video = path;
+    }
+    if (localAsset(custom.chestClosed,['png','webp'])) CONFIG.chest.closed = custom.chestClosed;
+    if (localAsset(custom.chestOpen,['png','webp'])) CONFIG.chest.open = custom.chestOpen;
+} catch { /* keep safe defaults */ }
+CONFIG.backgrounds.home.fallbackVideo = CONFIG.introVideo;
+/* ===== State and browser storage ===== */
+const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)], rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const names = { home: 'Court of Fontaine', about: 'Adventurer Profile', skills: 'Talent Archives', projects: 'Clockwork Workshop', underwater: 'Underwater Kingdom', facts: 'Adventure Archive', gallery: 'Memories of Fontaine', contact: 'The Steambird' };
+const keys = Object.keys(names), colors = ['#397ca2', '#365b82', '#183f64', '#34546e', '#087b92', '#4a597b', '#345e7d', '#2c6580'];
+const motionMedia = matchMedia('(prefers-reduced-motion: reduce)');
+const defaults = { motion: !motionMedia.matches, parallax: true, butterflies: true, bubbles: true, sparkles: true, encounters: true, count: 6, darkness: .38, opacity: 1, volume: .8, muted: false, track: 0, repeatTrack: true, video: true };
+function read(k, fallback) { try {
+    const value = localStorage.getItem(k); return value && value.length <= 65536 ? JSON.parse(value) ?? fallback : fallback;
+}
+catch {
+    return fallback;
+} }
+function write(k, v) { try {
+    localStorage.setItem(k, JSON.stringify(v));
+}
+catch { } }
+// SECURITY: browser storage is untrusted; accept only known, bounded values.
+function cleanPrefs(raw) {
+    const result = {...defaults};
+    for (const [key, value] of Object.entries(defaults)) {
+        const candidate = raw?.[key];
+        if (typeof value === 'boolean' && typeof candidate === 'boolean') result[key] = candidate;
+        if (typeof value === 'number' && typeof candidate === 'number' && Number.isFinite(candidate)) {
+            const limit = key === 'count' ? 10 : key === 'track' ? 4 : 1;
+            result[key] = clamp(candidate, 0, limit);
+            if (key === 'count' || key === 'track') result[key] = Math.floor(result[key]);
+        }
+    }
+    return result;
+}
+function cleanGame(raw) {
+    const result = {cores:0,pats:0,visits:[],chest:false,otter:0,meka:0};
+    for (const key of ['cores','pats','otter','meka']) {
+        const n = raw?.[key];
+        if (typeof n === 'number' && Number.isFinite(n)) result[key] = Math.floor(clamp(n,0,1000000));
+    }
+    result.chest = raw?.chest === true;
+    if (Array.isArray(raw?.visits)) result.visits = keys.filter(k => raw.visits.includes(k));
+    return result;
+}
+let prefs = cleanPrefs(read('fontaine-prefs-v3', {}));
+if (!read('fontaine-visual-repair-v1', false)) { prefs.video = true; prefs.opacity = 1; prefs.motion = !motionMedia.matches; write('fontaine-visual-repair-v1', true); write('fontaine-prefs-v3', prefs); }
+let game = cleanGame(read('fontaine-game-v3', {}));
+let portalMotion = read('fontaine-portal-motion-v2', true) !== false;
+function applyPortalMotion() {
+    const screen = document.getElementById('loading-screen'), control = document.getElementById('portal-motion');
+    screen.classList.toggle('portal-animate', portalMotion);
+    screen.classList.toggle('portal-static', !portalMotion);
+    control.setAttribute('aria-pressed', String(portalMotion));
+    control.textContent = '✧ Portal animation: ' + (portalMotion ? 'On' : 'Off');
+}
+applyPortalMotion();
+document.getElementById('portal-motion').addEventListener('click', () => { portalMotion = !portalMotion; write('fontaine-portal-motion-v2', portalMotion); applyPortalMotion(); });
+// Use the supplied regional file paths on this repair's first run; keep non-video saved media.
+const resetOldRegionalVideos = !read('fontaine-regional-repair-v2', false);
+if (resetOldRegionalVideos) { prefs.video = true; prefs.opacity = 1; savePrefs(); }
+
+// Local media only; no remote URLs or executable SVG uploads.
+function validMedia(k, v) {
+    if (typeof k !== 'string') return false;
+    const region = keys.some(r => k === r+':image' || k === r+':video');
+    if (!region && !['intro','music','crystalfly'].includes(k) && !/^music:[0-4]$/.test(k)) return false;
+    if (v === undefined || v === '') return true;
+    if (!(v instanceof Blob) || !v.size) return false;
+    const image = k.endsWith(':image') || k === 'crystalfly';
+    const audio = k === 'music' || k.startsWith('music:');
+    const types = image ? ['image/jpeg','image/png','image/webp','image/gif','image/avif'] : audio ? ['audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/webm','audio/x-wav'] : ['video/mp4','video/webm'];
+    return types.includes(v.type) && v.size <= (image ? 12 : audio ? 25 : 60)*1024*1024;
+}
+let overrides = new Map(), objectURLs = new Map(), db = null, storageOK = false;
+function openDB() { return new Promise(resolve => { try {
+    const r = indexedDB.open('SarahFontaineMedia-v2', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('media');
+    r.onsuccess = () => { db = r.result; storageOK = true; resolve(); };
+    r.onerror = r.onblocked = () => resolve();
+}
+catch {
+    resolve();
+} }); }
+function dbOp(mode, fn) { return new Promise((resolve, reject) => { if (!db) {
+    reject(Error('Storage unavailable'));
+    return;
+} try {
+    const tx = db.transaction('media', mode), r = fn(tx.objectStore('media'));
+    tx.oncomplete = () => resolve(r?.result);
+    tx.onerror = tx.onabort = () => reject(tx.error || Error('Storage failed'));
+}
+catch (e) {
+    reject(e);
+} }); }
+function applyOverride(k, v) { if (!validMedia(k,v)) return; const old = objectURLs.get(k); if (old) {
+    URL.revokeObjectURL(old);
+    objectURLs.delete(k);
+} if (v === undefined) {
+    overrides.delete(k);
+    return;
+} if (v instanceof Blob) {
+    const u = URL.createObjectURL(v);
+    objectURLs.set(k, u);
+    overrides.set(k, u);
+}
+else
+    overrides.set(k, v); }
+async function put(k, v) { applyOverride(k, v); try {
+    await dbOp('readwrite', s => v === undefined ? s.delete(k) : s.put(v, k));
+    return true;
+}
+catch {
+    return false;
+} }
+async function restoreMedia() { await openDB(); if (!db)
+    return; try {
+    const [ks, vs] = await Promise.all([dbOp('readonly', s => s.getAllKeys()), dbOp('readonly', s => s.getAll())]);
+    for (let i=0; i<ks.length; i++) {
+        const k=ks[i];
+        if (resetOldRegionalVideos && keys.some(region => k === region+':video')) { await dbOp('readwrite', store => store.delete(k)); continue; }
+        applyOverride(k, vs[i]);
+    }
+    write('fontaine-regional-repair-v2', true);
+}
+catch {
+    storageOK = false;
+} }
+const media = (k, d) => overrides.has(k) ? overrides.get(k) : d;
+const intro = $('intro-video'), opening = $('loading-screen'), music = $('background-music'), gameDialog = $('game-dialog');
+let introFinished = false, openingToken = 0, openingTimer, active = 'home', sceneMap = {}, sceneTimer, chapterTimer, noteTimer, lastFrame = 0, mx = 0, my = 0, px = 0, py = 0, scrollYNow = 0, introDeadline = 0, started = false;
+function notify(title, text) { $('notification-title').textContent = title; $('notification-text').textContent = text; $('notification').classList.add('show'); clearTimeout(noteTimer); noteTimer = setTimeout(() => $('notification').classList.remove('show'), 3000); }
+function saveGame() { write('fontaine-game-v3', game); $('core-count').textContent = game.cores; $('rank-label').textContent = 'Rank ' + rank(); }
+function xp() { return game.cores * 10 + game.pats * 2 + game.visits.length * 20 + (game.chest ? 35 : 0) + game.otter * 3 + game.meka * 3; }
+function rank() { return 1 + Math.floor(xp() / 100); }
+function savePrefs() { write('fontaine-prefs-v3', prefs); }
+function safePlay(el) { try {
+    return el.play().then(() => true, () => false);
+}
+catch {
+    return Promise.resolve(false);
+} }
+/* ===== Cinematic intro and independent world backgrounds ===== */
+// Automatic title-screen cinematic; entry is independent of media readiness.
+let openingPlaying = false, enteringWorld = false, entryTimer;
+let entryMusicStarted = false, entryFade;
+function fallbackOpening() {
+    if (introFinished || enteringWorld) return;
+    $('intro-status').textContent = 'Your journey awaits. Enter Fontaine to continue.';
+}
+function setIntroSource() {
+    const path = media('intro', CONFIG.introVideo);
+    if (intro.getAttribute('src') !== path) {
+        intro.src = path;
+        intro.load();
+    }
+}
+function armOpeningTimeout() { /* Entry never waits for video buffering. */ }
+const introSound = $('intro-sound');
+let soundAttempt = 0;
+function updateIntroSound() {
+    introSound.textContent = intro.muted ? '♫ Enable Sound' : '♫ Mute Sound';
+    introSound.setAttribute('aria-pressed', String(!intro.muted));
+}
+function tryIntroSound() {
+    const attempt = ++soundAttempt;
+    intro.volume = 1;
+    intro.muted = false;
+    updateIntroSound();
+    safePlay(intro).then(ok => {
+        if (attempt !== soundAttempt || introFinished || enteringWorld) return;
+        if (!ok) { intro.muted = true; updateIntroSound(); safePlay(intro).then(playing => { if (!playing) fallbackOpening(); }); }
+    });
+}
+introSound.addEventListener('click', () => {
+    if (introFinished || enteringWorld) return;
+    if (intro.muted) tryIntroSound();
+    else { ++soundAttempt; intro.muted = true; updateIntroSound(); }
+});
+function playOpening() {
+    ++openingToken;
+    clearTimeout(entryTimer);
+    clearInterval(entryFade);
+    clearTimeout(openingTimer);
+    introFinished = false;
+    enteringWorld = false;
+    openingPlaying = true;
+    resetEncounters();
+    document.body.classList.add('loading');
+    opening.classList.remove('finished', 'entering');
+    opening.removeAttribute('aria-hidden');
+    $('loading-progress').style.transition = 'none';
+    $('loading-progress').style.width = '0%';
+    $('gate-percent').textContent = '0%';
+    $('intro-status').textContent = 'Your adventure awaits, Traveler.';
+    const button = $('enter-button');
+    button.hidden = false;
+    button.disabled = false;
+    button.textContent = 'Enter Fontaine ✧';
+    button.onclick = startOpening;
+    $$('section, nav, footer').forEach(x => x.inert = true);
+    entryMusicStarted = false;
+    music.pause();
+    Object.values(sceneMap).forEach(o => o.video.pause());
+    intro.muted = true;
+    intro.loop = true;
+    setIntroSource();
+    if (intro.readyState >= 2) intro.classList.add('ready');
+    introSound.hidden = false;
+    introSound.disabled = false;
+    tryIntroSound();
+    opening.focus({ preventScroll: true });
+}
+function startOpening() {
+    if (introFinished || enteringWorld) return;
+    enteringWorld = true;
+    opening.classList.add('entering');
+    const token = openingToken;
+    const button = $('enter-button');
+    button.disabled = true;
+    button.textContent = 'Entering Fontaine…';
+    $('intro-status').textContent = 'Opening the gates of Fontaine…';
+    // Start audio inside the actual click, not the delayed loading callback.
+    // Keep cinematic audio during loading; unlock both media elements on click.
+    ++soundAttempt;
+    intro.muted = false;
+    intro.volume = 1;
+    safePlay(intro);
+    introSound.disabled = true;
+    introSound.hidden = true;
+    if (music.error || trackIndex !== 0 || music.getAttribute('src') !== trackPath(0)) setMusic(0);
+    prefs.muted = false;
+    prefs.repeatTrack = true;
+    music.loop = true;
+    if (prefs.volume <= 0) prefs.volume = .8;
+    music.muted = false;
+    setVolume(prefs.volume);
+    $('music-mute').textContent = '♪';
+    entryMusicStarted = true;
+    music.volume = .01;
+    playMusic();
+    const fadeStart = performance.now();
+    clearInterval(entryFade);
+    entryFade = setInterval(() => {
+        if (token !== openingToken || introFinished) { clearInterval(entryFade); return; }
+        $('gate-percent').textContent = Math.min(100, Math.floor((performance.now() - fadeStart) / 25)) + '%';
+        const mix = Math.max(0, Math.min(1, (performance.now() - fadeStart - 1900) / 600));
+        intro.volume = 1 - mix;
+        music.volume = .01 + (prefs.volume - .01) * mix;
+    }, 30);
+    const progress = $('loading-progress');
+    progress.style.transition = 'width 2.5s linear';
+    void progress.offsetWidth;
+    progress.style.width = '100%';
+    entryTimer = setTimeout(() => {
+        if (token === openingToken && !introFinished) { $('gate-percent').textContent = '100%'; enter(true); }
+    }, 2500);
+}
+intro.addEventListener('loadeddata', () => intro.classList.add('ready'));
+intro.addEventListener('playing', () => {
+    if (introFinished) intro.pause();
+    else intro.classList.add('ready');
+});
+intro.addEventListener('error', fallbackOpening);
+function enter(gesture = true) { if (introFinished)
+    return; introFinished = true; openingToken++; clearTimeout(openingTimer); clearInterval(entryFade); music.volume = prefs.volume; intro.pause(); intro.muted = true; opening.classList.add('finished'); opening.setAttribute('aria-hidden', 'true'); document.body.classList.remove('loading'); const hero = document.querySelector('.hero-content'); hero.classList.remove('in-view'); void hero.offsetWidth; hero.classList.add('in-view'); $$('section, nav, footer').forEach(x => x.inert = false); updateWorld(true); if (gesture || openingPlaying) {
+    if (!entryMusicStarted || music.paused) playMusic();
+}
+else
+    $('radio-message').textContent = 'Press Play to begin your soundtrack.'; openingPlaying = false; const target = document.querySelector('nav .logo'); target?.focus({ preventScroll: true }); }
+// Entry and cinematic sound controls are independent.
+$('enter-button').onclick = startOpening;
+addEventListener('keydown', e => { if (!introFinished && e.key === 'Escape') {
+    e.preventDefault();
+    startOpening();
+} });
+$('replay-intro').onclick = () => { window.scrollTo({ top: 0, behavior: 'instant' }); playOpening(); };
+function createScenes() { keys.forEach((k, i) => { const scene = document.createElement('div'); scene.className = 'world-scene'; scene.dataset.region = k; scene.style.setProperty('--scene-color', colors[i]); scene.innerHTML = '<img class="world-media world-image" alt=""><video class="world-media world-video" muted loop playsinline preload="metadata"></video><div class="world-rays"></div><div class="world-mist"></div><div class="world-ornament"></div><div class="world-shade"></div>'; $('world-bg').append(scene); const img = scene.querySelector('img'), video = scene.querySelector('video'); video.muted = true; video.playsInline = true; video.loop = true; img.onerror = () => img.hidden = true; img.onload = () => img.hidden = false; sceneMap[k] = { scene, img, video, loaded: false, version: 0 }; }); sceneMap.home.scene.classList.add('active'); }
+function showRegionalStatus() {
+    const o=sceneMap[active], box=$('regional-video-warning');
+    if (!o || !prefs.video || !o.failure) { box.hidden=true; return; }
+    $('regional-video-message').textContent = o.failure;
+    box.hidden=false;
+}
+$('regional-video-retry').onclick = () => { loadScene(active,true); updateWorld(true); };
+function loadScene(k, force = false) {
+    const o=sceneMap[k]; if (o.loaded && !force) return;
+    o.loaded=true; const ver=++o.version, conf=CONFIG.backgrounds[k], v=o.video;
+    clearTimeout(o.loadTimer); o.failure='';
+    v.onloadeddata=v.oncanplay=v.onplaying=v.onerror=null;
+    v.pause(); v.classList.remove('ready'); v.removeAttribute('src');
+    const image=media(k+':image',conf.image), fallbackImage=CONFIG.backgrounds.home.image;
+    o.img.onerror=()=>{ if(ver!==o.version)return; if(o.img.getAttribute('src')!==fallbackImage && fallbackImage){o.img.src=fallbackImage;}else{o.img.hidden=true;} };
+    o.img.hidden=!image; if(image)o.img.src=image;else o.img.removeAttribute('src');
+    const path=prefs.video?media(k+':video',conf.video):'';
+    const candidates=[...new Set([path, path && path!==conf.video?conf.video:'',path?conf.fallbackVideo:''].filter(Boolean))];
+    let index=0;
+    const good=()=>{if(ver!==o.version||v.readyState<2)return;clearTimeout(o.loadTimer);v.classList.add('ready');o.failure='';if(active===k){showRegionalStatus();if(introFinished&&!document.hidden&&v.paused)safePlay(v);}};
+    const attempt=()=>{
+        if(ver!==o.version)return;
+        clearTimeout(o.loadTimer);v.classList.remove('ready');
+        if(index>=candidates.length){o.failure=names[k]+' · Cannot play '+(conf.video||'background video')+'. Check the file path and video encoding.';if(active===k)showRegionalStatus();return;}
+        v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';
+        v.src=candidates[index++];v.load();
+        o.loadTimer=setTimeout(()=>{if(ver!==o.version||v.readyState>=2)return;attempt();},15000);
+        if(k===active&&introFinished&&!document.hidden)safePlay(v);
+    };
+    v.onloadeddata=good;v.oncanplay=good;v.onplaying=good;
+    v.onerror=()=>{if(ver===o.version&&v.getAttribute('src'))attempt();};
+    if(candidates.length)attempt();else v.load();
+    if(k===active)showRegionalStatus();
+}
+function updateWorld(force = false) { const marker = innerHeight * .45; let next = 'home', best = Infinity; keys.forEach(k => { const r = $(k).getBoundingClientRect(); const dist = marker < r.top ? r.top - marker : marker > r.bottom ? marker - r.bottom : 0; if (dist < best) {
+    best = dist;
+    next = k;
+} }); if (document.querySelector('footer').getBoundingClientRect().top <= marker || window.scrollY + innerHeight >= document.documentElement.scrollHeight - 8) next = 'contact'; if (!force && next === active)
+    return; const changed = next !== active; active = next; loadScene(active); Object.entries(sceneMap).forEach(([k, o]) => { o.scene.classList.toggle('active', k === active); if (k === active) {
+    if (introFinished && !document.hidden && o.video.getAttribute('src'))
+        safePlay(o.video);
+}
+else
+    o.video.pause(); }); showRegionalStatus(); $$('#nav-links a').forEach(a => { const is = a.hash === '#' + active; a.classList.toggle('active', is); if (is)
+    a.setAttribute('aria-current', 'location');
+else
+    a.removeAttribute('aria-current'); }); if (introFinished) {
+    document.dispatchEvent(new Event('fontaine-region'));
+    const fresh = !game.visits.includes(active);
+    if (fresh) {
+        game.visits.push(active);
+        saveGame();
+    }
+    if (changed || fresh) {
+        $('chapter-toast').textContent = '◇ ' + names[active] + (fresh ? ' · Waypoint unlocked' : '');
+        $('chapter-toast').classList.add('show');
+        clearTimeout(chapterTimer);
+        chapterTimer = setTimeout(() => $('chapter-toast').classList.remove('show'), 2300);
+    }
+} }
+function refreshScene(k) { if (sceneMap[k])
+    loadScene(k, true); updateWorld(true); }
+function teleport(k) { if (!keys.includes(k)) return; if (gameDialog.open)
+    gameDialog.close(); $('nav-links').classList.remove('open'); const flash = $('teleport-flash'); if (prefs.motion)
+    flash.classList.add('flash'); setTimeout(() => { $(k).scrollIntoView({ behavior: 'instant', block: 'start' }); try {
+    history.replaceState(null, '', '#' + k);
+}
+catch { } ; updateWorld(true); flash.classList.remove('flash'); }, prefs.motion ? 260 : 0); }
+$('menu-button').onclick = () => { const open = $('nav-links').classList.toggle('open'); $('menu-button').setAttribute('aria-expanded', open); };
+$$('nav a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); teleport(a.hash.slice(1)); }));
+/* ===== Radio and media picker ===== */
+// Playlist is local-media only. A missing optional file does not interrupt the page.
+let galleryResume = false;
+let trackIndex = clamp(Number.isInteger(prefs.track) ? prefs.track : 0, 0, CONFIG.playlist.length - 1), radioGeneration = 0;
+const trackKey = i => i === 0 ? 'music' : 'music:' + i;
+function trackPath(i) { return media(trackKey(i), CONFIG.playlist[i].path); }
+function updateRadio() { const playing = !music.paused && !music.error && music.readyState >= 2; const t = CONFIG.playlist[trackIndex]; $('music-toggle').setAttribute('aria-pressed', String(playing)); $('music-toggle').textContent = playing ? 'Ⅱ' : '▶'; $('music-status').textContent = music.error ? 'Track unavailable' : t.title; $('radio-current').textContent = t.title; $('radio-playing-state').textContent = playing ? 'Now playing' : music.error ? 'File missing or unsupported' : 'Paused'; $('radio-now').classList.toggle('radio-playing', playing); $('radio-play').textContent = playing ? 'Pause' : 'Play'; $('radio-repeat').textContent = prefs.repeatTrack ? 'Repeat track: on' : 'Repeat track: off'; $('radio-repeat').setAttribute('aria-pressed', String(prefs.repeatTrack)); $('radio-volume').value = prefs.volume; $$('#radio-tracks [data-track]').forEach(b => { b.classList.toggle('track-active', +b.dataset.track === trackIndex); b.setAttribute('aria-pressed', String(+b.dataset.track === trackIndex)); }); }
+function setMusic(i = trackIndex) { radioGeneration++; trackIndex = (i + CONFIG.playlist.length) % CONFIG.playlist.length; prefs.track = trackIndex; music.pause(); music.src = trackPath(trackIndex); music.loop = prefs.repeatTrack; music.load(); music.volume = prefs.volume; music.muted = prefs.muted; $('volume').value = prefs.volume; $('music-mute').textContent = prefs.muted ? '×♪' : '♪'; $('radio-message').textContent = ''; savePrefs(); updateRadio(); }
+async function playMusic() { const token = ++radioGeneration; const ok = await safePlay(music); if (token !== radioGeneration)
+    return; if (!ok) {
+    $('radio-message').textContent = 'Unable to play this file. Choose a local MP3 or select another track.';
+    $('music-status').textContent = 'Choose a track';
+} updateRadio();
+if (!ok && !music.error) $('music-status').textContent = 'Tap Play to enable music'; }
+function selectTrack(i, play = true) { setMusic(i); if (play)
+    playMusic(); }
+function toggleMusic() { if (music.paused) {
+    playMusic();
+}
+else {
+    radioGeneration++;
+    music.pause();
+} }
+function setVolume(v) { prefs.volume = clamp(+v, 0, 1); music.volume = prefs.volume; $('volume').value = prefs.volume; $('radio-volume').value = prefs.volume; savePrefs(); }
+function renderRadio() { const list = $('radio-tracks'); list.replaceChildren(); CONFIG.playlist.forEach((t, i) => { const row = document.createElement('div'); row.className = 'radio-track'; const b = document.createElement('button'); b.type = 'button'; b.dataset.track = i; b.className = 'fontaine-control'; b.textContent = String(i + 1).padStart(2, '0') + ' · ' + t.title; const small = document.createElement('small'); small.textContent = overrides.has(trackKey(i)) ? 'Local upload' : t.path; b.append(small); b.onclick = () => selectTrack(i); const upload = document.createElement('button'); upload.className = 'fontaine-control'; upload.textContent = 'Choose file'; upload.setAttribute('aria-label', 'Choose audio for ' + t.title); upload.onclick = () => pick(trackKey(i), 'audio/*'); row.append(b, upload); list.append(row); }); updateRadio(); }
+$('radio-open').onclick = () => { renderRadio(); $('radio-dialog').showModal(); };
+$('radio-close').onclick = () => $('radio-dialog').close();
+$('radio-prev').onclick = () => selectTrack(trackIndex - 1);
+$('radio-next').onclick = () => selectTrack(trackIndex + 1);
+$('radio-repeat').onclick = () => { prefs.repeatTrack = !prefs.repeatTrack; music.loop = prefs.repeatTrack; savePrefs(); updateRadio(); };
+$('radio-play').onclick = toggleMusic;
+$('music-toggle').onclick = toggleMusic;
+music.onplay = updateRadio;
+music.onplaying = updateRadio;
+music.onwaiting = updateRadio;
+music.onpause = updateRadio;
+music.onended = () => { if (!prefs.repeatTrack)
+    selectTrack(trackIndex + 1); };
+music.onerror = () => { updateRadio(); $('radio-message').textContent = 'Audio unavailable. Add ' + CONFIG.playlist[trackIndex].path + ' or choose a file.'; };
+$('volume').oninput = e => setVolume(e.target.value);
+$('radio-volume').oninput = e => setVolume(e.target.value);
+$('music-mute').onclick = () => { prefs.muted = !prefs.muted; music.muted = prefs.muted; $('music-mute').textContent = prefs.muted ? '×♪' : '♪'; savePrefs(); };
+let picking = null;
+function pick(k, accept) { picking = k; const inp = $('media-picker'); inp.accept = accept; inp.value = ''; inp.click(); }
+$('media-picker').onchange = async (e) => { const file = e.target.files[0], k = picking; if (!file || !k)
+    return; const expected = (k === 'music' || k.startsWith('music:')) ? 'audio' : (k.endsWith(':image') || k === 'crystalfly') ? 'image' : 'video'; if (!validMedia(k,file)) {
+    notify('Unsupported media', 'Choose a supported local ' + expected + ' file within the size limit.');
+    return;
+} const result = put(k, file); if (k === 'intro') {
+    setIntroSource();
+    if (!introFinished)
+        playOpening();
+    if (!overrides.has('home:video'))
+        refreshScene('home');
+}
+else if (k === 'music' || k.startsWith('music:')) {
+    const i = k === 'music' ? 0 : +k.split(':')[1];
+    const wasPlaying = !music.paused;
+    setMusic(i);
+    if (wasPlaying || $('radio-dialog').open)
+        playMusic();
+    if ($('radio-dialog').open)
+        renderRadio();
+}
+else if (k === 'crystalfly') {
+    reloadFlyArt();
+}
+else
+    refreshScene(k.split(':')[0]); const saved = await result; const msg = saved ? 'Saved on this browser.' : 'Loaded for this visit only; storage unavailable or full.'; if ($('storage-status'))
+    $('storage-status').textContent = msg; if (introFinished)
+    notify('Media equipped', msg); };
+/* ===== Genuine delta-time flight and particle effects ===== */
+let flies = [], lastTrail = 0;
+const world = $('crystal-world');
+const wingSVG = '<svg viewBox="0 0 90 90" aria-hidden="true"><g fill="#8aeaff" stroke="#e3ffff" stroke-width="1.5"><path class="fly-wing-left" d="M44 44C15 2 0 12 11 36C-1 61 24 82 44 49Z"/><path class="fly-wing-right" d="M46 44C75 2 90 12 79 36C91 61 66 82 46 49Z"/></g><path d="M45 23L51 44 45 65 39 44Z" fill="#efffff"/><circle cx="45" cy="44" r="5" fill="#fff"/></svg>';
+function bounds() { return { left: 12, right: Math.max(13, innerWidth - 80), top: Math.min(120, innerHeight * .25), bottom: Math.max(125, innerHeight - 125) }; }
+function respawn(f) { const b = bounds(); f.x = rand(b.left, b.right); f.y = rand(b.top, b.bottom); f.angle = rand(0, Math.PI * 2); f.target = f.angle; f.turn = rand(.5, 2); f.speed = rand(24, 58); f.phase = rand(0, 6); f.size = rand(.72, 1.15); f.wait = 0; f.el.hidden = false; f.el.classList.remove('captured'); f.el.style.transform = `translate3d(${f.x}px,${f.y}px,0) scale(${f.size})`; }
+function setFlyArt(el) {
+    const candidates = [media('crystalfly', CONFIG.creatures.crystalfly), CONFIG.creatures.crystalfly, ...CONFIG.creatures.crystalflyAlternates].filter((v, i, a) => v && a.indexOf(v) === i);
+    const token = (el.artToken || 0) + 1;
+    el.artToken = token;
+    el.innerHTML = wingSVG;
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    let i = 0;
+    img.onload = () => { if (el.isConnected && el.artToken === token)
+        el.replaceChildren(img); };
+    img.onerror = () => { if (el.artToken === token && ++i < candidates.length)
+        img.src = candidates[i]; };
+    if (candidates.length)
+        img.src = candidates[0];
+}
+function reloadFlyArt() { flies.forEach(f => setFlyArt(f.el)); }
+function makeFly() { const el = document.createElement('button'); el.className = 'hydro-crystalfly'; el.type = 'button'; el.setAttribute('aria-label', 'Catch Hydro Crystalfly'); const f = { el }; el.onclick = () => catchFly(f); world.append(el); setFlyArt(el); respawn(f); return f; }
+function syncFlies() { const n = prefs.butterflies ? +prefs.count : 0; while (flies.length > n)
+    flies.pop().el.remove(); while (flies.length < n)
+    flies.push(makeFly()); }
+function burst(x, y, amount = 14) { if (!prefs.motion || !prefs.sparkles)
+    return; for (let i = 0; i < amount; i++) {
+    const d = document.createElement('span');
+    d.className = 'crystal-particle';
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.style.setProperty('--dx', rand(-100, 100) + 'px');
+    d.style.setProperty('--dy', rand(-90, 90) + 'px');
+    world.append(d);
+    setTimeout(() => d.remove(), 850);
+} }
+function trail(f) { if (world.childElementCount > 110)
+    return; const t = document.createElement('i'); t.className = 'fly-trail'; t.style.left = (f.x + 30) + 'px'; t.style.top = (f.y + 30) + 'px'; world.append(t); setTimeout(() => t.remove(), 780); }
+const milestones = [[5, 'Hydro Collector'], [10, 'Friend of Fontaine'], [25, 'Master of the Crystalflies'], [50, 'Guardian of the Hydro Nation'], [100, 'Legendary Fontaine Adventurer']];
+function catchFly(f) { if (f.wait || !introFinished)
+    return; const r = f.el.getBoundingClientRect(); burst(r.x + r.width / 2, r.y + r.height / 2, 18); f.el.hidden = true; f.wait = performance.now() + rand(1800, 3800); game.cores++; document.dispatchEvent(new Event('fontaine-core')); saveGame(); const award = milestones.find(a => a[0] === game.cores); notify(award ? 'Achievement unlocked · ' + award[1] : 'Item obtained · Crystal Core ×1', `Inventory: ${game.cores} Crystal Cores`); }
+let pointerX = -1000, pointerY = -1000;
+addEventListener('pointermove', e => { pointerX = e.clientX; pointerY = e.clientY; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+document.addEventListener('pointerleave', () => { pointerX = pointerY = -1000; mx = my = 0; });
+function flyStep(f, dt, now) { if (f.wait) {
+    if (now >= f.wait)
+        respawn(f);
+    return;
+} if (!prefs.motion)
+    return; const b = bounds(); f.turn -= dt; if (f.turn <= 0) {
+    f.target = f.angle + rand(-1.7, 1.7);
+    f.turn = rand(.8, 2.7);
+} const cx = f.x + 30, cy = f.y + 30; const dx = cx - pointerX, dy = cy - pointerY; if (Math.hypot(dx, dy) < 75 && Math.hypot(dx, dy) > 1)
+    f.target = Math.atan2(dy, dx); if (f.x < b.left + 10 || f.x > b.right - 10 || f.y < b.top + 10 || f.y > b.bottom - 10)
+    f.target = Math.atan2((b.top + b.bottom) / 2 - f.y, (b.left + b.right) / 2 - f.x); let diff = Math.atan2(Math.sin(f.target - f.angle), Math.cos(f.target - f.angle)); f.angle += clamp(diff, -2.6 * dt, 2.6 * dt); f.phase += dt * 2; f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, b.left, b.right); f.y = clamp(f.y + (Math.sin(f.angle) * f.speed + Math.sin(f.phase) * 12) * dt, b.top, b.bottom); f.el.style.transform = `translate3d(${f.x}px,${f.y}px,0) rotate(${Math.sin(f.angle) * 20 + Math.cos(f.phase) * 7}deg) scale(${f.size})`; }
+function particles() { const p = $('particles'); p.replaceChildren(); if (!prefs.motion)
+    return; if (prefs.bubbles)
+    for (let i = 0; i < 18; i++) {
+        const b = document.createElement('i');
+        b.className = 'bubble';
+        let z = rand(5, 27);
+        Object.assign(b.style, { width: z + 'px', height: z + 'px', left: rand(0, 100) + '%', animationDuration: rand(8, 19) + 's', animationDelay: -rand(0, 15) + 's' });
+        p.append(b);
+    } if (prefs.sparkles)
+    for (let i = 0; i < 15; i++) {
+        const b = document.createElement('i');
+        b.className = 'spark';
+        b.textContent = '✧';
+        Object.assign(b.style, { left: rand(0, 100) + '%', top: rand(0, 100) + '%', animationDelay: -rand(0, 3) + 's' });
+        p.append(b);
+    } }
+function frame(now) { requestAnimationFrame(frame); if (now - lastFrame < 32) return; const dt = Math.min(.05, (now - (lastFrame || now)) / 1000); lastFrame = now; if (document.hidden || !introFinished)
+    return; const scroll = window.scrollY; const max = document.documentElement.scrollHeight - innerHeight; $('scroll-progress').style.width = (max > 0 ? scroll / max * 100 : 0) + '%'; if (Math.abs(scroll - scrollYNow) > .2) {
+    scrollYNow = scroll;
+    if (introFinished)
+        updateWorld();
+} const blend = 1 - Math.exp(-dt * 5); px += (mx - px) * blend; py += (my - py) * blend; const o = sceneMap[active]; if (o) {
+    const r = $(active).getBoundingClientRect();
+    const local = clamp(-r.top / Math.max(innerHeight, r.height), -.4, 1);
+    const x = prefs.motion && prefs.parallax ? px : 0, y = prefs.motion && prefs.parallax ? py : 0, z = prefs.motion && prefs.parallax ? local : 0;
+    o.img.style.transform = `translate3d(${x * 35}px,${y * 25 + z * 18}px,0) scale(1.04)`;
+    o.video.style.transform = `translate3d(${x * 20}px,${y * 16 + z * 12}px,0) scale(1.02)`;
+    o.scene.querySelector('.world-ornament').style.transform = `translate3d(${x * 60}px,${y * 38}px,0) rotate(-2deg)`;
+    $$('.character').forEach((e, i) => e.style.transform = `translate3d(${x * (i ? 38 : 55)}px,${y * 20}px,0)`);
+} if (!introFinished)
+    return; stepEncounters(dt); for (const f of flies)
+    flyStep(f, dt, now); if (prefs.motion && prefs.sparkles && now - lastTrail > 260) {
+    lastTrail = now;
+    flies.filter(f => !f.wait).forEach(trail);
+} }
+/* ===== Slime headpats / squash / regeneration and other creatures ===== */
+let patStreak = 0, patTime = 0, slimeBusy = false, patTimer;
+$('slime').onclick = () => { if (slimeBusy) {
+    notify('Hydro Slime', 'It is regenerating… give it a moment.');
+    return;
+} const s = $('slime'), now = performance.now(); patStreak = now - patTime > 2200 ? 1 : patStreak + 1; patTime = now; game.pats++; document.dispatchEvent(new Event('fontaine-pat')); saveGame(); s.classList.remove('patted'); void s.offsetWidth; s.classList.add('patted'); clearTimeout(patTimer); const r = s.getBoundingClientRect(); burst(r.x + r.width / 2, r.y, 8); $('slime-label').textContent = patStreak + ' / ' + CONFIG.slimePatsToFlatten + ' pats'; if (game.pats === 10)
+    notify('Achievement unlocked', 'Slime’s best friend · 10 headpats'); if (patStreak >= CONFIG.slimePatsToFlatten) {
+    slimeBusy = true;
+    patStreak = 0;
+    s.classList.remove('patted');
+    s.classList.add('flat');
+    $('slime-label').textContent = 'Splat!';
+    notify('Hydro Slime', 'Too many headpats! Regenerating…');
+    setTimeout(() => { s.classList.remove('flat'); s.classList.add('regrow'); $('slime-label').textContent = 'Regenerating…'; setTimeout(() => { s.classList.remove('regrow'); slimeBusy = false; $('slime-label').textContent = 'Headpat me!'; notify('Hydro Slime', 'Boing! Good as new.'); }, 1200); }, 1900);
+}
+else
+    patTimer = setTimeout(() => { s.classList.remove('patted'); $('slime-label').textContent = 'More pats?'; }, 550); };
+/* ===== Random roaming wildlife: enter, explore, greet, disappear ===== */
+const encounterWorld = document.createElement('div');
+encounterWorld.id = 'encounter-world';
+document.body.append(encounterWorld);
+const encounterData = { otter: { name: 'Leisurely Otter', messages: ['A bubble of friendship for you!', 'The otter rolls over happily.', 'Splash! See you on the next tide.'] }, meka: { name: 'Clockwork Meka', messages: ['Beep! Friendly traveler detected.', 'Engineering module online.', 'Inspection complete. Have a wonderful adventure!'] } };
+const encounterButtons = {};
+let encounter = null, previousGuest = '', encounterDelay = rand(...CONFIG.encounters.first);
+for (const id of Object.keys(encounterData)) {
+    const el = $(id);
+    el.classList.remove('meka', 'swimming-otter');
+    el.classList.add('roaming-creature');
+    el.hidden = true;
+    el.type = 'button';
+    const body = document.createElement('span');
+    body.className = 'encounter-body';
+    body.append(...Array.from(el.children));
+    el.append(body);
+    const tag = document.createElement('span');
+    tag.className = 'encounter-tag';
+    tag.textContent = encounterData[id].name;
+    el.append(tag);
+    encounterWorld.append(el);
+    encounterButtons[id] = el;
+    el.onclick = () => greetEncounter(id);
+}
+function resetEncounters() { for (const el of Object.values(encounterButtons)) {
+    el.hidden = true;
+    el.classList.remove('encounter-clickable', 'encounter-react');
+    el.style.opacity = '0';
+} encounter = null; encounterDelay = rand(...CONFIG.encounters.first); }
+function spawnEncounter() {
+    const id = previousGuest ? (Math.random() < .75 ? (previousGuest === 'otter' ? 'meka' : 'otter') : previousGuest) : (Math.random() < .5 ? 'otter' : 'meka');
+    previousGuest = id;
+    const el = encounterButtons[id];
+    el.hidden = false;
+    el.classList.remove('encounter-react');
+    el.querySelector('.encounter-tag').textContent = encounterData[id].name;
+    encounter = { id, el, t: 0, duration: rand(...CONFIG.encounters.stay), direction: Math.random() < .5 ? 1 : -1, lane: rand(.62, .79), phase: rand(0, Math.PI * 2), greeted: false, reaction: 0 };
+}
+function greetEncounter(id) { const e = encounter; if (!e || e.id !== id || e.greeted)
+    return; e.greeted = true; e.reaction = .8; game[id]++; saveGame(); const r = e.el.getBoundingClientRect(); burst(r.x + r.width / 2, r.y + r.height / 2, 18); e.el.classList.add('encounter-react'); e.el.querySelector('.encounter-tag').textContent = id === 'otter' ? '♡ Friend!' : '✓ Scan complete'; notify(encounterData[id].name, encounterData[id].messages[Math.floor(Math.random() * encounterData[id].messages.length)] + ' · +3 EXP'); }
+function stepEncounters(dt) {
+    if (!prefs.encounters) {
+        if (encounter)
+            resetEncounters();
+        return;
+    }
+    // Pause the encounter clock while a dialog is open, or the visitor is navigating the menu.
+    if (document.querySelector('dialog[open]') || $('nav-links').classList.contains('open')) {
+        encounterWorld.style.visibility = 'hidden';
+        return;
+    }
+    encounterWorld.style.visibility = '';
+    if (!encounter) {
+        encounterDelay -= dt;
+        if (encounterDelay > 0)
+            return;
+        spawnEncounter();
+    }
+    const e = encounter, el = e.el;
+    e.t += dt;
+    if (e.reaction > 0) {
+        e.reaction -= dt;
+        if (e.reaction <= 0)
+            el.classList.remove('encounter-react');
+    }
+    if (e.t >= e.duration) {
+        el.hidden = true;
+        el.classList.remove('encounter-clickable', 'encounter-react');
+        encounter = null;
+        encounterDelay = rand(...CONFIG.encounters.gap);
+        return;
+    }
+    const w = el.offsetWidth || 90, h = el.offsetHeight || 90, p = clamp(e.t / e.duration, 0, 1), edge = Math.min(32, innerWidth * .08), travel = Math.max(0, innerWidth - w - 2 * edge);
+    // Keep the creature clear of the top navigation and lower HUD. On small screens it stays on the sides longer.
+    const top = Math.min(155, innerHeight * .27), bottom = Math.max(top, innerHeight - h - 140), base = clamp(innerHeight * e.lane - h / 2, top, bottom);
+    let x, y, angle = 0, opacity = 1;
+    if (prefs.motion) {
+        const eased = p * p * (3 - 2 * p), x0 = -w - 8, x1 = innerWidth + 8;
+        x = e.direction === 1 ? x0 + (x1 - x0) * eased : x1 - (x1 - x0) * eased;
+        y = clamp(base + (e.id === 'otter' ? Math.sin(e.t * 1.65 + e.phase) * 22 : Math.abs(Math.sin(e.t * 5)) * -8), top, bottom);
+        angle = e.id === 'otter' ? Math.sin(e.t * 1.65 + e.phase) * 8 : Math.sin(e.t * 5) * 3;
+        opacity = clamp(Math.min(e.t / .65, (e.duration - e.t) / .75), 0, 1);
+    }
+    else {
+        x = edge + (e.direction === 1 ? 0 : travel);
+        y = base;
+    }
+    el.style.setProperty('--facing', e.direction === 1 ? 1 : -1);
+    el.style.transform = `translate3d(${x}px,${y}px,0) rotate(${angle}deg)`;
+    el.style.opacity = opacity;
+    const clickable = x >= -w * .3 && x <= innerWidth - w * .7 && opacity > .5;
+    el.classList.toggle('encounter-clickable', clickable);
+    el.tabIndex = clickable ? 0 : -1;
+}
+$('treasure-button').onclick = () => { if (game.chest) {
+    notify('Precious chest', 'Already claimed. Your adventure reward is safe.');
+    return;
+} game.chest = true; game.cores += 3; saveGame(); $('treasure-button').textContent = 'Chest opened ✓'; const r = $('treasure-button').getBoundingClientRect(); burst(r.x + r.width / 2, r.y, 24); notify('Precious chest opened', 'Crystal Core ×3 · Adventure EXP +35'); };
+/* ===== Adventure menus, settings, and gallery ===== */
+function menu(title, html) { $('game-title').textContent = title; $('game-content').innerHTML = html; if (!gameDialog.open)
+    gameDialog.showModal(); }
+$('dialog-close').onclick = () => gameDialog.close();
+function progress(value, max) { return `<div class="quest-progress"><i style="width:${clamp(value / max * 100, 0, 100)}%"></i></div>`; }
+function inventory() { menu('Crystal Core Inventory', `<p>✦ <strong>${game.cores}</strong> Crystal Cores collected</p>${milestones.map(([n, t]) => `<div class="quest-row"><span>${t}</span><span>${game.cores >= n ? '✓' : game.cores + '/' + n}</span></div>${progress(game.cores, n)}`).join('')}<button id="inv-reset">Reset collection</button>`); $('inv-reset').onclick = () => { resetCores(); inventory(); }; }
+function journal() { menu('Adventurer’s Handbook', `<p>Adventure Rank <strong>${rank()}</strong> · ${xp()} EXP</p>${progress(xp() % 100, 100)}<div class="quest-row"><span>Unlock all teleport waypoints</span><span>${game.visits.length}/8</span></div><div class="quest-row"><span>Collect 10 Crystal Cores</span><span>${Math.min(10, game.cores)}/10</span></div><div class="quest-row"><span>Give 10 slime headpats</span><span>${Math.min(10, game.pats)}/10</span></div><div class="quest-row"><span>Open precious chest</span><span>${game.chest ? '✓' : '0/1'}</span></div><div class="quest-row"><span>Greet the otter / Meka</span><span>${game.otter} otter / ${game.meka} Meka</span></div><button id="journal-inv">Open inventory</button>`); $('journal-inv').onclick = inventory; }
+function mapMenu() { menu('Fontaine Teleport Waypoints', `<p class="small">Select a destination to travel through Hydro light.</p><div class="map-grid">${keys.map(k => `<button data-waypoint="${k}">◇ ${names[k]}<small>${game.visits.includes(k) ? 'Discovered' : 'Unexplored'} · Teleport</small></button>`).join('')}</div>`); $$('[data-waypoint]').forEach(e => e.onclick = () => teleport(e.dataset.waypoint)); }
+function resetCores() { if (confirm('Reset Crystal Cores and chest reward?')) {
+    game.cores = 0;
+    game.chest = false;
+    saveGame();
+    $('treasure-button').textContent = 'Open Precious Chest';
+    notify('Inventory reset', 'Your Crystal Core collection is empty.');
+} }
+$('reset-cores').onclick = resetCores;
+$('crystal-inventory').onclick = inventory;
+$('journal-button').onclick = journal;
+$('footer-journal').onclick = journal;
+$('map-button').onclick = mapMenu;
+$('settings-button').onclick = settings;
+$('footer-settings').onclick = settings;
+function applyPrefs() { document.body.classList.toggle('motion-on', prefs.motion); document.body.classList.toggle('motion-off', !prefs.motion); document.documentElement.style.setProperty('--shade', prefs.darkness); document.documentElement.style.setProperty('--media-opacity', prefs.opacity); syncFlies(); particles(); if (!prefs.encounters)
+    resetEncounters(); if (!prefs.motion) {
+    /* Background video playback is independent of decorative motion. */
+}
+if (introFinished)
+    updateWorld(true); savePrefs(); }
+function settings() { menu('Customize Your Fontaine', ''); $('game-content').append($('settings-template').content.cloneNode(true)); $('region').innerHTML = keys.map(k => `<option value="${k}">${names[k]}</option>`).join(''); $('region').value = active; $('world-video-setting').checked = prefs.video; $('world-video-setting').onchange = e => { prefs.video = e.target.checked; for (const k of keys) { sceneMap[k].video.pause(); sceneMap[k].loaded = false; } refreshScene(active); savePrefs(); }; const region = () => $('region').value; $('upload-image').onclick = () => pick(region() + ':image', 'image/*'); $('upload-video').onclick = () => pick(region() + ':video', 'video/mp4,video/webm'); $('upload-intro').onclick = () => pick('intro', 'video/mp4,video/webm'); $('upload-home').onclick = () => pick('home:video', 'video/mp4,video/webm'); $('upload-music').onclick = () => pick('music', 'audio/*'); $('upload-crystalfly').onclick = () => pick('crystalfly', 'image/*'); $('reset-crystalfly').onclick = async () => { await put('crystalfly', undefined); reloadFlyArt(); $('storage-status').textContent = 'Default butterfly artwork restored.'; }; $('remove-video').onclick = async () => { const k = region(); const saved = put(k + ':video', ''); refreshScene(k); $('storage-status').textContent = await saved ? 'Picture-only mode saved.' : 'Picture-only mode for this visit.'; }; $('reset-region').onclick = async () => { const k = region(); await Promise.all([put(k + ':image', undefined), put(k + ':video', undefined)]); refreshScene(k); $('storage-status').textContent = 'Default paths restored.'; }; $('reset-music').onclick = async () => { await put('music', undefined); setMusic(0); $('storage-status').textContent = 'Default soundtrack restored.'; }; const slider = (id, key) => { $(id).value = prefs[key]; $(id).oninput = e => { prefs[key] = +e.target.value; document.documentElement.style.setProperty(key === 'darkness' ? '--shade' : '--media-opacity', prefs[key]); savePrefs(); }; }; $('settings-volume').value = prefs.volume; $('settings-volume').oninput = e => { setVolume(e.target.value); }; slider('darkness', 'darkness'); slider('bg-opacity', 'opacity'); $('fly-count').value = prefs.count; $('fly-count').onchange = e => { prefs.count = +e.target.value; applyPrefs(); }; for (const [id, k] of [['motion', 'motion'], ['parallax', 'parallax'], ['butterflies', 'butterflies'], ['encounters', 'encounters'], ['bubbles', 'bubbles'], ['sparkles', 'sparkles']]) {
+    $(id).checked = prefs[k];
+    $(id).onchange = e => { prefs[k] = e.target.checked; applyPrefs(); };
+} $('reset-settings').onclick = async () => { if (!confirm('Restore default settings and remove all uploaded media?'))
+    return; for (const k of [...overrides.keys()])
+    applyOverride(k, undefined); try {
+    await dbOp('readwrite', s => s.clear());
+}
+catch { } prefs = { ...defaults }; setIntroSource(); setMusic(0); keys.forEach(k => { sceneMap[k].loaded = false; if (k === active)
+    loadScene(k, true); }); applyPrefs(); reloadFlyArt(); settings(); }; if (!storageOK)
+    $('storage-status').textContent = 'Browser storage unavailable. Uploads may last only until refresh.'; }
+$$('[data-talent]').forEach(b => b.onclick = () => { $('talent-title').textContent = b.dataset.talent; $('talent-description').textContent = b.dataset.description; $('talent-dialog').showModal(); });
+function imageFallback(img, fallback) { const fail = () => { img.hidden = true; fallback.hidden = false; fallback.style.display = 'grid'; }; const ok = () => { img.hidden = false; fallback.hidden = true; fallback.style.display = 'none'; }; img.addEventListener('error', fail); img.addEventListener('load', ok); if (img.complete)
+    (img.naturalWidth ? ok : fail)(); }
+const profile = $$('.portrait img')[0];
+const ph = document.createElement('div');
+ph.className = 'portrait-missing';
+ph.textContent = '✧ Add your portrait · assets/images/profile.png';
+profile.after(ph);
+imageFallback(profile, ph);
+for (const id of ['slime', 'meka', 'otter']) {
+    const box = $(id), img = box.querySelector('img'), fb = box.querySelector(id === 'slime' ? '.slime-fallback' : '.creature-fallback');
+    img.src = CONFIG.creatures[id];
+    imageFallback(img, fb);
+}
+// Local GIF additions: slots are placeholders until the owner's artwork is supplied.
+for (const g of CONFIG.gifs) {
+    const item = document.createElement('div');
+    item.className = 'gallery-item reveal';
+    const img = document.createElement('img');
+    img.alt = g.title;
+    img.loading = 'lazy';
+    img.src = g.path;
+    const p = document.createElement('p');
+    p.textContent = g.title;
+    item.append(img, p);
+    document.querySelector('.gallery-grid').append(item);
+}
+for (const img of $$('.gallery-item img'))
+    if (/\.gif$/i.test(img.getAttribute('src') || '')) {
+        img.dataset.animatedGif = 'true';
+        const paused = document.createElement('div');
+        paused.className = 'gif-paused';
+        paused.textContent = 'Animation paused · Enable animations in Settings';
+        img.closest('.gallery-item').append(paused);
+    }
+for (const img of $$('.gallery-item img')) {
+    const item = img.closest('.gallery-item'), path = img.getAttribute('src');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Preview ' + img.alt);
+    img.before(b);
+    b.append(img);
+    const fb = document.createElement('div');
+    fb.className = 'gallery-missing';
+    fb.textContent = '◇ Add media: ' + path;
+    b.append(fb);
+    imageFallback(img, fb);
+    b.onclick = () => { if (!img.naturalWidth) {
+        notify('Gallery slot', path);
+        return;
+    } if (img.dataset.animatedGif && !prefs.motion) {
+        notify('Motion paused', 'Enable animations in Settings to view this GIF.');
+        return;
+    } if (img.dataset.animatedGif)
+        $('lightbox-image').dataset.animatedGif = 'true';
+    else
+        delete $('lightbox-image').dataset.animatedGif; $('lightbox-image').src = img.src; $('lightbox').showModal(); };
+}
+for (const v of $$('.gallery-item video')) {
+    const source = v.querySelector('source');
+    const fb = document.createElement('div');
+    fb.className = 'gallery-missing';
+    fb.hidden = true;
+    fb.style.display = 'none';
+    fb.textContent = '◇ Add video: ' + source.getAttribute('src');
+    v.after(fb);
+    const fail = () => { v.hidden = true; v.style.display = 'none'; fb.hidden = false; fb.style.display = 'grid'; };
+    v.onerror = fail;
+    source.onerror = fail;
+    v.onplay = () => { if (!music.paused) galleryResume = true; music.pause(); $$('.gallery-item video').filter(x => x !== v).forEach(x => x.pause()); };
+    v.addEventListener('pause', () => { setTimeout(() => { if (galleryResume && introFinished && $$('.gallery-item video').every(x => x.paused)) { galleryResume = false; playMusic(); } }, 100); });
+}
+$('lightbox').addEventListener('close', () => $('lightbox-image').removeAttribute('src'));
+/* ===== Chapter choreography and magical detail ===== */
+function installLuxury() {
+    const headingGroups = $$('.section-heading, .hero-content');
+    // Keep the original underwater content, but give it the same entrance treatment.
+    const underwater = $('underwater');
+    const diveTitle = underwater.querySelector('h2');
+    if (diveTitle && !diveTitle.closest('.section-heading')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'underwater-copy';
+        diveTitle.before(wrap);
+        const kicker = document.createElement('p');
+        kicker.className = 'eyebrow';
+        kicker.textContent = 'Beyond the surface · Hydro realm';
+        wrap.append(kicker, diveTitle);
+        headingGroups.push(wrap);
+    }
+    headingGroups.forEach((h, i) => { h.classList.add('choreograph'); if (h.classList.contains('section-heading')) {
+        const idx = document.createElement('span');
+        idx.className = 'chapter-index';
+        idx.textContent = '✧  ' + String(keys.indexOf(h.closest('section').id) + 1).padStart(2, '0') + '  ·  FONTAINE  ✧';
+        h.prepend(idx);
+        const line = document.createElement('div');
+        line.className = 'chapter-line';
+        line.setAttribute('aria-hidden', 'true');
+        h.append(line);
+    } [...h.children].forEach((child, n) => child.style.setProperty('--line-delay', Math.min(n * 95, 570) + 'ms')); });
+    const cards = $$('.glass, .gallery-item, .fact-list details');
+    cards.forEach((el, i) => { el.classList.add('lux-card'); el.style.setProperty('--card-delay', (i % 3) * 90 + 'ms'); });
+    if ('IntersectionObserver' in window) {
+        const choreo = new IntersectionObserver(entries => { for (const e of entries)
+            e.target.classList.toggle('in-view', e.isIntersecting); }, { threshold: .13 });
+        [...headingGroups, ...cards].forEach(el => choreo.observe(el));
+    }
+    // These two local GIFs are already in the owner's folder layout. Optional additional ones are hidden if absent.
+    for (const [id, path, title] of [['about', 'assets/gifs/furina.gif', 'Furina · A moment on stage'], ['underwater', 'assets/gifs/hydro.gif', 'Hydro · Reflections'], ['projects', 'assets/gifs/neuvillette.gif', 'Neuvillette · Hydro elegance']]) {
+        const fig = document.createElement('figure');
+        fig.className = 'hydro-art';
+        fig.hidden = true;
+        const image = new Image();
+        image.alt = title;
+        image.loading = 'lazy';
+        const label = document.createElement('figcaption');
+        label.textContent = title;
+        fig.append(image, label);
+        $(id).append(fig);
+        image.onload = () => fig.hidden = false;
+        image.onerror = () => fig.hidden = true;
+        image.src = path; // hidden elements cannot reliably lazy-load; load this small optional decoration eagerly once
+        image.loading = 'eager';
+    }
+    const excluded = ' .hydro-crystalfly, #slime, .creature, .roaming-creature, .gallery-item button';
+    function decorate(root = document) { const all = root.matches?.('button') ? [root] : [...root.querySelectorAll?.('button') || []]; for (const btn of all)
+        if (!btn.matches(excluded.trim()))
+            btn.classList.add('fontaine-control'); }
+    decorate();
+    new MutationObserver(records => { for (const r of records)
+        for (const n of r.addedNodes)
+            if (n.nodeType === 1)
+                decorate(n); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', e => { const btn = e.target.closest?.('button.fontaine-control'); if (!btn || !prefs.motion || !prefs.sparkles || !introFinished || btn.closest('dialog'))
+        return; const rect = btn.getBoundingClientRect(); const ring = document.createElement('i'); ring.className = 'hydro-click'; ring.style.left = (e.detail ? e.clientX : rect.x + rect.width / 2) + 'px'; ring.style.top = (e.detail ? e.clientY : rect.y + rect.height / 2) + 'px'; document.body.append(ring); setTimeout(() => ring.remove(), 650); });
+}
+installLuxury();
+/* ===== Initialization and accessibility ===== */
+createScenes();
+setInterval(() => { const v = sceneMap[active]?.video; if (introFinished && !document.hidden) updateWorld(); if (prefs.video && introFinished && !document.hidden && v && v.paused && !v.error && v.getAttribute('src')) safePlay(v); }, 1500);
+saveGame();
+if (game.chest)
+    $('treasure-button').textContent = 'Chest opened ✓';
+if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        e.target.classList.remove('pending');
+        reveal.unobserve(e.target);
+    } }), { threshold: .08 });
+    $$('.reveal:not(.choreograph):not(.lux-card)').forEach(e => { e.classList.add('pending'); reveal.observe(e); });
+}
+addEventListener('resize', () => { if (introFinished)
+    updateWorld(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) {
+    clearTimeout(openingTimer);
+    intro.pause();
+    Object.values(sceneMap).forEach(o => o.video.pause());
+    $$('.gallery-item video').forEach(v => v.pause());
+}
+else if (!introFinished) {
+    armOpeningTimeout();
+    safePlay(intro).then(ok => { if (!ok && !introFinished)
+        fallbackOpening(); });
+}
+else if (introFinished)
+    updateWorld(true); });
+// Prevent a database failure from trapping the opening. First run uses local assets immediately.
+setIntroSource(); setMusic(0); playOpening(); requestAnimationFrame(frame);
+(async () => { let timeout; await Promise.race([restoreMedia(), new Promise(r => timeout = setTimeout(r, 1200))]); clearTimeout(timeout); if (!introFinished && !enteringWorld) { setMusic(0); setIntroSource(); tryIntroSound(); } loadScene(introFinished ? active : 'home', true); if (introFinished) updateWorld(true); applyPrefs(); })();
+</script>
+
+<script>
+(() => { const art = [['Furina', 'assets/characters/furina1.webp', 'Behold, the finest baguette in Fontaine!'], ['Neuvillette', 'assets/characters/neuvillette1.webp', 'A formal inquiry into the quality of French bread.'], ['Secret portrait', 'assets/images/photo1.webp', 'A rather unexpected portrait of the Iudex.']]; let visits = 0; function encounter(i) { const [name, path, line] = art[i]; menu(name + ' · Hidden memory', '<img class="secret-art" alt="' + name + '" src="' + path + '"><p>' + line + '</p>'); notify('Hidden memory discovered', 'A little surprise from Fontaine.'); } document.querySelectorAll('.character img').forEach(img => { img.tabIndex = 0; img.setAttribute('role', 'button'); const activate = () => encounter(img.alt === 'Neuvillette' ? 1 : 0); img.addEventListener('click', activate); img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    activate();
+} }); }); const b = document.createElement('button'); b.className = 'secret-trigger'; b.textContent = '✧ Discover a hidden memory'; b.onclick = () => encounter(visits++ % art.length); document.querySelector('#gallery').append(b); })();
+</script>
+
+<script>
+(() => { function clock() { const d = new Date(); document.getElementById("moon-time").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); document.getElementById("moon-date").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }); } clock(); setInterval(() => { if (!document.hidden) clock(); }, 15000); })();
+</script>
+
+<script>
+(() => { const reduced = matchMedia('(prefers-reduced-motion: reduce)'); const active = () => !reduced.matches && prefs.motion; const hero = document.querySelector('#home'); const scene = document.createElement('div'); scene.className = 'celestial-scene'; scene.setAttribute('aria-hidden', 'true'); scene.innerHTML = '<div class="celestial-ring"></div>'; for (let i = 0; i < 9; i++) {
+    const gem = document.createElement('div');
+    gem.className = 'celestial-gem';
+    gem.style.cssText = `--x:${i % 2 ? 75 + i % 3 * 7 : 5 + i % 3 * 7}%;--y:${12 + i * 8}%;--size:${20 + i % 4 * 9}px;--delay:${-i * .7}s`;
+    gem.innerHTML = '<div class="gem-solid">' + [0, 60, 120].map(a => `<i style="--angle:${a}deg"></i>`).join('') + '</div>';
+    scene.append(gem);
+} hero.prepend(scene); document.querySelectorAll('.glass').forEach(el => { el.addEventListener('pointermove', e => { if (!active() || e.pointerType === 'touch')
+    return; const r = el.getBoundingClientRect(); el.classList.add('celestial-tilt'); el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 7) + 'deg'); el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 7) + 'deg'); }); el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.classList.remove('celestial-tilt'); }); }); function stars(x, y, n) { if (!active() || !prefs.sparkles)
+    return; for (let i = 0; i < Math.min(n, Math.max(0, 80-document.querySelectorAll('.celestial-spark').length)); i++) {
+    const a = document.createElement('span');
+    a.className = 'celestial-spark';
+    a.textContent = i % 3 ? '✦' : '♡';
+    a.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.random() - .5) * 150}px;--dy:${-20 - Math.random() * 100}px;--sz:${10 + Math.random() * 15}px`;
+    document.body.append(a);
+    setTimeout(() => a.remove(), 850);
+} } document.addEventListener('click', e => { if (e.target.closest('button,a'))
+    stars(e.clientX, e.clientY, 7); }); const chest = document.querySelector('.celestial-chest'), img = document.getElementById('celestial-chest-art'), btn = document.getElementById('treasure-button'); function sync() { img.dataset.fallback = ''; img.src = game.chest ? CONFIG.chest.open : CONFIG.chest.closed; img.alt = game.chest ? 'Opened treasure chest' : 'Closed treasure chest'; chest.classList.toggle('claimed', game.chest); } img.addEventListener('error', () => { if (!img.dataset.fallback) { img.dataset.fallback = '1'; img.src = game.chest ? 'assets/items/chest-open.png' : 'assets/items/chest.png'; } }); sync(); new MutationObserver(sync).observe(btn, { childList: true, subtree: true }); chest.onclick = () => btn.click(); btn.addEventListener('click', () => { chest.classList.remove('pop'); void chest.offsetWidth; chest.classList.add('pop'); const r = chest.getBoundingClientRect(); stars(r.x + r.width / 2, r.y + r.height / 2, 25); sync(); }); function motion() { scene.hidden = !active(); scene.style.display = active() ? '' : 'none'; } motion(); setInterval(motion, 700); })();
+</script>
+<script>
+document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => teleport(b.dataset.jump)));
+document.querySelectorAll('[data-close-dialog]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('.character img').forEach(img => img.addEventListener('error', () => img.hidden = true));
+</script>
+<script>
+/* Opera of Starlight: local-only game features. No network or external dependencies. */
+(() => {
+'use strict';
+const title = 'Opera of Starlight';
+const el = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = String(text); return n; };
+const btn = (text, fn, cls) => { const b=el('button',cls,text); b.type='button'; b.addEventListener('click',fn); return b; };
+const cap = (n,max=1000000) => Number.isFinite(n) ? Math.floor(clamp(n,0,max)) : 0;
+const day = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const raw=read('fontaine-opera-v1',{});
+let ledger={day:day(),cores:0,pats:0,regions:[],claimed:false,pearls:cap(raw?.pearls),days:cap(raw?.days)};
+if(raw?.day===ledger.day){ledger.cores=cap(raw.cores,3);ledger.pats=cap(raw.pats,3);ledger.regions=Array.isArray(raw.regions)?keys.filter(k=>raw.regions.includes(k)):[];ledger.claimed=raw.claimed===true;}
+function roll(){if(ledger.day!==day()){ledger={day:day(),cores:0,pats:0,regions:[],claimed:false,pearls:ledger.pearls,days:ledger.days};persist();}}
+function persist(){write('fontaine-opera-v1',ledger);}
+const dailyTasks=()=>[['Collect crystalflies',ledger.cores,3],['Give slime headpats',ledger.pats,3],['Explore different waypoints',ledger.regions.length,3]];
+function countDone(){return dailyTasks().filter(([,n,max])=>n>=max).length;}
+function tracker(){roll();$('opera-tracker').hidden=!introFinished;$('opera-location').textContent=names[active];$('opera-xp-fill').style.width=(xp()%100)+'%';$('opera-xp-text').textContent=`AR ${rank()} · ${xp()%100}/100 EXP`;$('opera-daily-count').textContent=countDone()+'/3';}
+function event(kind){roll();if(kind==='region'){if(!ledger.regions.includes(active))ledger.regions.push(active);}else ledger[kind]=Math.min(3,ledger[kind]+1);persist();tracker();}
+document.addEventListener('fontaine-core',()=>event('cores'));document.addEventListener('fontaine-pat',()=>event('pats'));document.addEventListener('fontaine-region',()=>event('region'));
+function open(name){$('game-title').textContent=name;const c=$('game-content');c.replaceChildren();if(!gameDialog.open)gameDialog.showModal();return c;}
+function stats(c, values){const row=el('div','opera-stats');for(const [v,t] of values){const a=el('div','opera-stat');a.append(el('strong','',v),el('small','',t));row.append(a);}c.append(row);}
+function meter(n,max){const a=el('div','quest-progress'),b=el('i');b.style.width=clamp(n/max*100,0,100)+'%';a.append(b);return a;}
+function card(c,label,description,n,max){const a=el('div','opera-card');a.append(el('h3','',label),el('p','',description));if(max){a.append(meter(n,max),el('p',n>=max?'opera-done':'small',n>=max?'✓ Complete':`${Math.min(n,max)} / ${max}`));}c.append(a);return a;}
+function homeMenu(){roll();const c=open('Traveler’s Menu');const profile=el('div','opera-profile'),info=el('div');info.append(el('strong','','Sarah Driz'),el('p','','Hydro · Computer Engineering · Adventure Rank '+rank()));profile.append(el('div','opera-crest','♢'),info);c.append(profile);stats(c,[[rank(),'Adventure rank'],[game.cores,'Crystal cores'],[ledger.pearls,'Opera pearls']]);const g=el('div','opera-menu-grid');for(const [icon,label,hint,action] of [['◇','World map','8 teleport waypoints',map],['✦','Commissions','Daily exploration rewards',commissions],['♢','Handbook','Rank & achievements',handbook],['✧','Inventory','Crystal collection',inventory],['♫','Fontaine Radio','Soundtrack & playlist',()=>{gameDialog.close();$('radio-open').click();}],['⚙','Settings','Media & performance',settings],['♡','Travel memories','Visit the gallery',()=>teleport('gallery')],['◉','Media check','Playback diagnostics',diagnostics],['☾','Replay opening','Return to title screen',()=>{gameDialog.close();$('replay-intro').click();}]]){const b=btn('',action);b.append(el('b','',icon),el('span','',label),el('small','',hint));g.append(b);}c.append(g,el('p','opera-caption','A fan-made journey through Sarah’s portfolio. All progress stays in this browser.'));const k=el('div','opera-hotkeys');for(const [key,label] of [['T','Menu'],['M','Map'],['J','Handbook'],['C','Commissions']]){const v=el('span');v.append(el('kbd','',key),document.createTextNode(' '+label));k.append(v);}c.append(k);}
+function commissions(){roll();const c=open('Adventurers’ Guild · Commissions');c.append(el('p','opera-caption','Three little adventures, refreshed each local calendar day.'));stats(c,[[countDone()+'/3','Completed today'],[ledger.pearls,'Opera pearls'],[ledger.days,'Reward days']]);for(const [name,n,max] of dailyTasks())card(c,name,'Complete this activity anywhere in Fontaine.',n,max);const claim=btn(ledger.claimed?'✓ Daily reward claimed':'✦ Claim 60 Opera Pearls',()=>{roll();if(ledger.claimed||countDone()!==3)return;ledger.claimed=true;ledger.pearls=cap(ledger.pearls+60);ledger.days=cap(ledger.days+1);persist();tracker();notify('Commission reward obtained','Opera Pearls ×60 · Katheryne would be proud!');commissions();},'opera-claim');claim.disabled=ledger.claimed||countDone()!==3;c.append(claim,el('p','opera-caption','Pearls are fictional portfolio rewards, not real money or game currency.'));}
+function handbook(){const c=open('Adventurer’s Handbook');stats(c,[[rank(),'Adventure rank'],[xp(),'Total EXP'],[game.visits.length+'/8','Waypoints']]);c.append(meter(xp()%100,100));for(const [name,desc,n,max] of [['Fontaine Explorer','Discover every region.',game.visits.length,8],['Crystal Collector','Collect ten Hydro crystal cores.',game.cores,10],['Slime’s Best Friend','Give ten slime headpats.',game.pats,10],['Precious Memories','Open the precious treasure chest.',Number(game.chest),1],['Otter’s Companion','Greet a friendly otter.',game.otter,1],['Clockwork Researcher','Greet a wandering Meka.',game.meka,1]])card(c,name,desc,n,max);c.append(btn('View daily commissions',commissions),btn('Open inventory',inventory));}
+const positions=[[48,16],[20,27],[78,26],[35,48],[70,57],[18,72],[49,82],[83,83]];
+const short=['Court','Profile','Talents','Workshop','Underwater','Archive','Memories','Steambird'];
+function map(){const c=open('Fontaine · World Map');c.append(el('p','opera-caption','Select any waypoint to travel to that chapter. This is an original schematic map of the portfolio, not the official game map.'));const m=el('div','opera-map');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 340');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');const path=(d,fill,stroke,width)=>{const x=document.createElementNS(svg.namespaceURI,'path');for(const [k,v] of Object.entries({d,fill,stroke,'stroke-width':width}))x.setAttribute(k,v);svg.append(x);};path('M0 50 Q80 5 155 55 T310 55 Q400 -10 600 50 L600 340 L0 340Z','#647f8277','#a9c6b388',1);path('M0 220 Q150 105 210 200 T380 200 Q490 80 600 190 L600 340 L0 340Z','#a8b1a145','#b8c3a999',1);path('M305 -15 Q245 78 315 130 T290 250 T330 355','none','#7ac2d76e',38);for(let i=1;i<positions.length;i++){const a=positions[i-1],b=positions[i];path(`M${a[0]*6} ${a[1]*3.4} L${b[0]*6} ${b[1]*3.4}`,'none','#f5e5c18c',1.4);}m.append(svg);const list=el('div','opera-map-list');keys.forEach((k,i)=>{const b=btn('',()=>teleport(k));b.style.setProperty('--x',positions[i][0]+'%');b.style.setProperty('--y',positions[i][1]+'%');b.dataset.seen=String(game.visits.includes(k));b.setAttribute('aria-label','Teleport to '+names[k]);if(k===active)b.setAttribute('aria-current','location');b.append(el('b','','◇'),el('span','',short[i]));m.append(b);const l=btn('◇ '+names[k],()=>teleport(k));l.append(el('small','',k===active?'Current location':game.visits.includes(k)?'Discovered':'Unexplored'));list.append(l);});c.append(m,list);}
+function diagnostics(){const c=open('Media & Sound Check');c.append(el('p','opera-caption','Live status from your own browser. Missing optional tracks or backgrounds do not block entry.'));const box=el('div','opera-debug');function add(label,value){const d=el('div');d.append(el('strong','',label),el('span','',value));box.append(d);}const status=a=>a.error?`Error ${a.error.code} · ${a.error.message||'file unavailable or unsupported'}`:a.readyState<2?'Waiting for media':a.paused?'Paused':'Playing';add('Intro cinematic',CONFIG.introVideo+' · '+status(intro)+(intro.videoWidth?` · ${intro.videoWidth} × ${intro.videoHeight}`:''));add('Background music',CONFIG.playlist[trackIndex].path+' · '+status(music)+` · ${music.muted?'Muted':Math.round(music.volume*100)+'% volume'}`);const v=sceneMap[active]?.video;add('Active background',`${names[active]} · ${v?status(v):'Not loaded'}${v?.videoWidth?` · ${v.videoWidth} × ${v.videoHeight}`:''}`);add('Local storage',storageOK?'Media storage available':'Media storage unavailable; session-only uploads');add('Browser audio policy','Audible autoplay may require a click. Test music below.');c.append(box,btn('Test music now',()=>{prefs.muted=false;music.muted=false;if(prefs.volume<=0)setVolume(.8);playMusic().then(diagnostics);}),btn('Refresh status',diagnostics),btn('Return to menu',homeMenu));}
+$('opera-open').onclick=homeMenu;$('opera-menu-hud').onclick=homeMenu;$('opera-quest').onclick=commissions;$('opera-track-quest').onclick=commissions;$('journal-button').onclick=handbook;$('footer-journal').onclick=handbook;$('map-button').onclick=map;$('opera-collapse').onclick=()=>{const a=$('opera-tracker'),b=$('opera-collapse'),body=$('opera-tracker-body');const expanded=b.getAttribute('aria-expanded')==='true';a.classList.toggle('expanded',!expanded);body.hidden=expanded;b.setAttribute('aria-expanded',String(!expanded));b.textContent=expanded?'+':'−';};
+if(matchMedia('(max-width:768px)').matches){$('opera-tracker-body').hidden=true;$('opera-collapse').setAttribute('aria-expanded','false');$('opera-collapse').textContent='+';}
+addEventListener('keydown',e=>{if(!introFinished||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea,button,[contenteditable]'))return;const action={t:homeMenu,m:map,j:handbook,c:commissions}[e.key.toLowerCase()];if(action){e.preventDefault();action();}});
+// Decorative glyph, built using trusted static SVG geometry. No asset or network request.
+const gem=document.querySelector('.gate-gem');const emblem=document.createElementNS('http://www.w3.org/2000/svg','svg');emblem.setAttribute('viewBox','0 0 100 100');emblem.setAttribute('fill','none');emblem.setAttribute('stroke','currentColor');emblem.setAttribute('stroke-width','1.7');for(const d of ['M50 4 79 35 50 96 21 35Z','M50 13 66 38 50 76 34 38Z','M50 20 C38 38 35 42 35 52 A15 15 0 0 0 65 52 C65 42 62 38 50 20Z','M13 50H30M70 50H87M50 0V12M50 88V100']){const a=document.createElementNS(emblem.namespaceURI,'path');a.setAttribute('d',d);emblem.append(a);}gem.replaceChildren(emblem);const tag=el('div','opera-gate-label','✦ OPERA OF STARLIGHT ✦');document.querySelector('.intro-content').prepend(tag);tracker();setInterval(()=>{if(!document.hidden)tracker();},400);
+})();
+
+</script>
+</body>
+</html>
